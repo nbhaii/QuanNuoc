@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import { env } from './config/env.js';
 import healthRouter from './routes/health.js';
+import coreRoutes from './routes/coreRoutes.js';
 import telegramRoutes from './routes/telegramRoutes.js';
 import billingRoutes from './routes/billingRoutes.js';
 import { start as startTelegramRetry } from './cron/telegramRetry.js';
@@ -16,6 +17,7 @@ app.use(cors({ origin: env.allowedOrigins }));
 app.use(express.json({ limit: '50kb' }));
 
 app.use('/api/health', healthRouter);
+app.use('/api', coreRoutes);
 app.use('/api/admin/telegram', telegramRoutes); // phải đứng trước /api/admin
 app.use('/api/admin', billingRoutes);
 
