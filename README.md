@@ -1,6 +1,6 @@
 # Hệ thống quản lý quán ăn và gọi món bằng QR
 
-Khách quét QR trên bàn (hoặc đặt mang về) để gọi món. Nhân viên nhận đơn theo thời gian thực, xử lý, thu tiền, in bill. Chủ quán xem doanh thu và quản lý thực đơn, bàn, nhân viên.
+Khách quét QR trên bàn (hoặc đặt mang về) để gọi món. Nhân viên xem danh sách đơn được cập nhật định kỳ, xử lý, thu tiền và in bill. Chủ quán xem doanh thu và quản lý thực đơn, bàn, nhân viên.
 
 Tài liệu yêu cầu gốc: `MASTER_PROMPT_V3.md`. Danh sách kiểm thử: `docs/TEST_CHECKLIST.md`. Tình trạng chức năng: `docs/CHECKLIST_CHUC_NANG.md` (lập trước khi gộp).
 
@@ -18,7 +18,7 @@ Admin (trình duyệt) ─┼─► Frontend tĩnh (Vercel) │
 
 - Mọi thao tác **ghi** đều đi qua backend. Backend dùng secret key và tự đọc giá từ database.
 - Đặt đơn chạy trong một transaction (`create_order`, PL/pgSQL). Có idempotency qua `client_request_id`.
-- Khách theo dõi đơn bằng polling 5 giây. Chỉ admin dùng Supabase Realtime (cần publishable key + JWT nhân viên).
+- Khách theo dõi đơn bằng polling 5 giây; trang Admin đơn hàng cũng đang polling 5 giây. Supabase Realtime cho Admin chưa được bật trong giao diện hiện tại.
 
 ## 2. Yêu cầu
 - Node.js 22 trở lên
