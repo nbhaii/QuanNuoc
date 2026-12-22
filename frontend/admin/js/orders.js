@@ -67,7 +67,9 @@ function renderOrders() {
       }));
     }
     if (typeof printBill === 'function') actions.appendChild(productActionButton('In bill', () => printBill(order.id)));
-    if (!['completed', 'cancelled'].includes(order.status)) {
+    const currentRole = JSON.parse(sessionStorage.getItem('admin_user') || '{}').role;
+    if (!['completed', 'cancelled'].includes(order.status) &&
+        !(currentRole === 'STAFF' && ['preparing', 'ready'].includes(order.status))) {
       const cancel = document.createElement('button');
       cancel.type = 'button';
       cancel.className = 'ghost';
