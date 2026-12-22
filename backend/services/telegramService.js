@@ -81,31 +81,43 @@ async function buildOrderMessage(orderId) {
 
 // ---------- Gửi thông báo đơn mới (gọi fire-and-forget) ----------
 async function notifyNewOrder(orderId) {
-  const { data: recipients } = await supabase
+  const { data: recipients, error: recipientsError } = await supabase
     .from('telegram_recipients')
     .select('chat_id')
     .eq('is_active', true);
+  if (recipientsError) throw new Error(`Không đọc được danh sách người nhận Telegram: ${recipientsError.message}`);
   if (!recipients?.length) return;
 
   const text = await buildOrderMessage(orderId);
   let anySent = false;
 
   for (const r of recipients) {
-    const { data: log } = await supabase
+    const { data: log, error: insertError } = await supabase
       .from('telegram_logs')
       .insert({ order_id: orderId, chat_id: r.chat_id, status: 'pending' })
       .select('id')
       .single();
 
+    // Không gửi nếu không tạo được log: tránh gửi một tin không thể theo dõi/retry.
+    if (insertError || !log?.id) {
+      console.error('[telegram] không tạo được log gửi tin:', insertError?.message || 'missing log id');
+      continue;
+    }
+
     try {
       await sendMessage(r.chat_id, text);
       anySent = true;
-      await supabase.from('telegram_logs').update({ status: 'sent', error_message: null }).eq('id', log.id);
+      const { error: updateError } = await supabase
+        .from('telegram_logs')
+        .update({ status: 'sent', error_message: null })
+        .eq('id', log.id);
+      if (updateError) console.error('[telegram] không cập nhật được log sent:', updateError.message);
     } catch (e) {
-      await supabase
+      const { error: updateError } = await supabase
         .from('telegram_logs')
         .update({ status: 'failed', error_message: e.message.slice(0, 500) })
         .eq('id', log.id);
+      if (updateError) console.error('[telegram] không lưu được lỗi gửi tin:', updateError.message);
     }
   }
 
@@ -145,13 +157,14 @@ async function retryLog(log) {
 
 // ---------- Cron: quét log lỗi ----------
 async function retryFailed() {
-  const { data: logs } = await supabase
+  const { data: logs, error } = await supabase
     .from('telegram_logs')
     .select('*')
     .eq('status', 'failed')
     .lt('retry_count', MAX_RETRY)
     .order('created_at', { ascending: true })
     .limit(50);
+  if (error) throw new Error(`Không đọc được log Telegram cần retry: ${error.message}`);
   for (const log of logs || []) await retryLog(log);
   return logs?.length || 0;
 }
@@ -159,11 +172,17 @@ async function retryFailed() {
 // ---------- Gửi thử ----------
 async function sendTest(chatId) {
   const text = '✅ <b>Kết nối Telegram thành công!</b>\nBot đã sẵn sàng gửi thông báo đơn hàng.';
-  const targets = chatId
-    ? [chatId]
-    : ((await supabase.from('telegram_recipients').select('chat_id').eq('is_active', true)).data || []).map(
-        (r) => r.chat_id
-      );
+  let targets;
+  if (chatId) {
+    targets = [chatId];
+  } else {
+    const { data, error } = await supabase
+      .from('telegram_recipients')
+      .select('chat_id')
+      .eq('is_active', true);
+    if (error) throw new Error(`Không đọc được danh sách người nhận Telegram: ${error.message}`);
+    targets = (data || []).map((r) => r.chat_id);
+  }
   if (!targets.length) throw new Error('Chưa có người nhận nào đang bật');
 
   const results = [];
