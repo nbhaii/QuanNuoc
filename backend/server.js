@@ -4,6 +4,7 @@ import cors from 'cors';
 import { env } from './config/env.js';
 import healthRouter from './routes/health.js';
 import coreRoutes from './routes/coreRoutes.js';
+import manageRoutes from './routes/manageRoutes.js';
 import telegramRoutes from './routes/telegramRoutes.js';
 import billingRoutes from './routes/billingRoutes.js';
 import { start as startTelegramRetry } from './cron/telegramRetry.js';
@@ -17,6 +18,7 @@ app.use(express.json({ limit: '50kb' }));
 
 app.use('/api/health', healthRouter);
 app.use('/api', coreRoutes);
+app.use('/api/admin', manageRoutes);
 app.use('/api/admin/telegram', telegramRoutes);
 app.use('/api/admin', billingRoutes);
 
