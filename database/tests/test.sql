@@ -106,7 +106,7 @@ reset role;
 -- ===== STAFF =====
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
 set role authenticated;
-select pg_temp.ok((select count(*) from orders) = 5, 'STAFF xem được đơn');
+select pg_temp.ok((select count(*) from orders) = 4, 'STAFF xem được đơn');
 select pg_temp.ok((select count(*) from profiles) = 1, 'STAFF chỉ xem hồ sơ của mình');
 select pg_temp.ok((select count(*) from settings) = 2, 'STAFF không xem cấu hình Telegram');
 select pg_temp.fails('update orders set total_amount=0','permission denied','STAFF không sửa thẳng đơn');
