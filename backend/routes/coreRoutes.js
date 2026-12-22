@@ -40,7 +40,7 @@ router.get('/categories', async (_req, res) => {
 });
 
 router.get('/products', async (_req, res) => {
-  const { data, error } = await supabaseAdmin.from('products').select('id,category_id,name,description,image_url,is_available,sort_order,product_variants(id,name,price,sort_order,is_active)').eq('is_active', true).order('sort_order');
+  const { data, error } = await supabaseAdmin.from('products').select('id,category_id,name,description,image_url,is_available,sort_order,categories!inner(is_active),product_variants(id,name,price,sort_order,is_active)').eq('is_active', true).eq('categories.is_active', true).order('sort_order');
   if (error) return fail(res, 500, 'DB_ERROR', 'Không tải được thực đơn');
   const items = (data || []).map((p) => {
     const variants = (p.product_variants || []).filter((v) => v.is_active).sort((a, b) => a.sort_order - b.sort_order).map((v) => ({ id: v.id, name: v.name, price: Number(v.price) }));
@@ -108,7 +108,7 @@ router.get('/orders/track/:code', trackLimit, async (req, res) => {
 
 router.get('/admin/orders', authenticate, requireRole('STAFF', 'OWNER'), async (req, res) => {
   const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
-  let query = supabaseAdmin.from('orders').select('id,order_code,order_type,status,total_amount,created_at,dining_tables(table_name),payments(method,status)').order('created_at', { ascending: false }).limit(limit);
+  let query = supabaseAdmin.from('orders').select('id,order_code,order_type,status,total_amount,created_at,dining_tables(table_name),payments(id,method,status,amount)').order('created_at', { ascending: false }).limit(limit);
   if (req.query.status) query = query.eq('status', req.query.status);
   const { data, error } = await query;
   if (error) return fail(res, 500, 'DB_ERROR', 'Không tải được danh sách đơn');
