@@ -1,6 +1,5 @@
 // API dùng chung cho trang quản trị. Nạp config.js trước file này.
 const getAccessToken = () => sessionStorage.getItem('access_token');
-const $ = (selector) => document.querySelector(selector);
 
 async function api(method, url, body) {
   const headers = { 'Content-Type': 'application/json' };
