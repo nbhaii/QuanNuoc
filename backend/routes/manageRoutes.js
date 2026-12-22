@@ -154,7 +154,7 @@ router.post('/staff', async (req, res) => {
   if (!p.success) return fail(res, 400, 'VALIDATION_ERROR', p.error.issues[0].message);
   const { data: authData, error: authError } = await supabase.auth.admin.createUser({ email: p.data.email, password: p.data.password, email_confirm: true });
   if (authError) return fail(res, 400, 'STAFF_CREATE_FAILED', 'Không thể tạo tài khoản; email có thể đã tồn tại');
-  const { password, ...profile } = p.data;
+  const { password, email, ...profile } = p.data;
   const { data, error } = await supabase.from('profiles').insert({ id: authData.user.id, ...profile }).select('id,full_name,phone,role,is_active').single();
   if (error) {
     await supabase.auth.admin.deleteUser(authData.user.id);
