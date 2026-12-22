@@ -10,9 +10,23 @@
 </head>
 <body data-page="tables">
 <aside id="nav"></aside>
-<main class="stack"><h1>Bàn và mã QR</h1>
-<div class="row tools"><button disabled>Thêm bàn</button></div><div class="card scroll"><table><thead><tr><th>Tên bàn</th><th>Khu vực</th><th>Số chỗ</th><th>Trạng thái</th><th>QR</th></tr></thead><tbody><tr><td class="empty" colspan="5">Chưa có bàn nào.</td></tr></tbody></table></div>
+<main class="stack">
+  <h1>Bàn và mã QR</h1>
+  <div class="row tools"><button id="add-table" type="button">Thêm bàn</button></div>
+  <p id="table-message" role="status"></p>
+  <div class="card scroll"><table><thead><tr><th>Tên bàn</th><th>Khu vực</th><th>Số chỗ</th><th>Trạng thái</th><th>QR</th><th>Thao tác</th></tr></thead><tbody id="tables-body"></tbody></table></div>
 </main>
+<dialog id="qr-dialog">
+  <h2 id="qr-title">Mã QR bàn</h2>
+  <div id="qr-box"></div>
+  <p id="qr-link"></p>
+  <button id="qr-close" type="button">Đóng</button>
+  <button id="qr-print" type="button">In QR</button>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../shared/js/config.js"></script>
+<script src="../shared/js/admin-api.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/tables.js"></script>
 </body>
 </html>
