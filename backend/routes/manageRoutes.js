@@ -80,6 +80,15 @@ router.patch('/products/:id', async (req, res) => {
   if (!data) return fail(res, 404, 'NOT_FOUND', 'Không tìm thấy món');
   return ok(res, data);
 });
+router.post('/products/:id/variants', async (req, res) => {
+  const p = variantSchema.safeParse(req.body);
+  if (!p.success) return fail(res, 400, 'VALIDATION_ERROR', p.error.issues[0].message);
+  const { data: product } = await supabase.from('products').select('id').eq('id', req.params.id).maybeSingle();
+  if (!product) return fail(res, 404, 'NOT_FOUND', 'Không tìm thấy món');
+  const { data, error } = await supabase.from('product_variants').insert({ ...p.data, product_id: product.id }).select().single();
+  if (error) return fail(res, 400, 'VARIANT_CREATE_FAILED', 'Không thể thêm size; tên size có thể đã tồn tại');
+  return ok(res, data, 201);
+});
 router.patch('/variants/:id', async (req, res) => {
   const p = variantSchema.partial().safeParse(req.body);
   if (!p.success || !Object.keys(p.data).length) return fail(res, 400, 'VALIDATION_ERROR', 'Dữ liệu size không hợp lệ');
