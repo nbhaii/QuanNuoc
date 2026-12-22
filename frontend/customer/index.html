@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gọi món</title>
+<link rel="stylesheet" href="../shared/css/style.css">
+</head>
+<body data-mode="dine_in">
+<header><h1>Gọi món</h1><p id="where">Đang tìm bàn…</p></header>
+<div class="tools">
+<input id="search" type="search" placeholder="Tìm món" aria-label="Tìm món">
+<nav id="cats"></nav>
+</div>
+<main id="menu"><p class="state">Đang tải thực đơn…</p></main>
+<button id="openCart" class="bar primary" hidden></button>
+<dialog id="cart">
+<div class="sum"><h2>Giỏ hàng</h2><button id="closeCart">Đóng</button></div>
+<div id="lines"></div>
+<div class="sum total"><span>Tạm tính</span><span id="total"></span></div>
+<form id="orderForm">
+<textarea name="note" placeholder="Ghi chú cho đơn (không bắt buộc)" maxlength="500"></textarea>
+<fieldset><label><input type="radio" name="payment" value="cash" checked> Tiền mặt</label><label><input type="radio" name="payment" value="bank_transfer"> Chuyển khoản</label></fieldset>
+<p id="error" class="error" role="alert"></p>
+<button id="submit" class="submit primary">Đặt món</button>
+</form>
+</dialog>
+<script src="../shared/js/config.js"></script>
+<script src="../shared/js/common.js"></script>
+<script src="js/menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Đăng nhập quản trị</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<form id="login" class="card stack login">
+<h1>Đăng nhập</h1>
+<label>Email<input name="email" type="email" autocomplete="username" required></label>
+<label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+<p id="msg" role="alert"></p>
+<button>Đăng nhập</button>
+</form>
+<script src="../shared/js/config.js"></script>
+<script src="../shared/js/admin-api.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

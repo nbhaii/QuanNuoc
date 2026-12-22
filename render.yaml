@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: restaurant-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    plan: starter            # gói free sẽ "ngủ" sau 15 phút => cron Telegram retry dừng. Dùng starter trở lên.
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: UTC
+      # Các biến bí mật: điền tay trong Render Dashboard, KHÔNG ghi giá trị vào file này.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: CUSTOMER_BASE_URL
+        sync: false

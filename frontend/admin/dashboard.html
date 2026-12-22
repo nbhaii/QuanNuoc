@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Doanh thu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body data-page="dashboard">
+<aside id="nav"></aside>
+<main class="stack">
+  <h1>Dashboard</h1>
+
+  <div class="filters">
+    <button data-range="7d" class="active">7 ngày</button>
+    <button data-range="4w">4 tuần</button>
+    <button data-range="12m">12 tháng</button>
+    <input type="date" id="d-from"> → <input type="date" id="d-to">
+    <button id="d-apply">Xem</button>
+  </div>
+
+  <div class="stats">
+    <div class="card"><span>Doanh thu</span><b id="c-revenue">-</b></div>
+    <div class="card"><span>Tổng đơn</span><b id="c-total">-</b></div>
+    <div class="card"><span>Đang xử lý</span><b id="c-processing">-</b></div>
+    <div class="card"><span>Hoàn thành</span><b id="c-completed">-</b></div>
+    <div class="card"><span>Đã hủy</span><b id="c-cancelled">-</b></div>
+    <div class="card"><span>Món đã bán</span><b id="c-items">-</b></div>
+  </div>
+
+  <canvas id="revenue-chart" height="120"></canvas>
+
+  <div class="exports">
+    <button id="x-orders">Xuất CSV đơn hàng</button>
+    <button id="x-revenue">Xuất CSV doanh thu</button>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="../shared/js/config.js"></script>
+<script src="../shared/js/admin-api.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

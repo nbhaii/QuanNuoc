@@ -1,0 +1,31 @@
+:root{--leaf:#14503c;--chili:#c8321e;--turmeric:#f2b51d;--rice:#f6f8f5;--ink:#1c2420;--line:#d8e0da}
+*{box-sizing:border-box}
+body{margin:0;background:var(--rice);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding-bottom:90px}
+header{background:var(--leaf);color:#fff;padding:16px;border-bottom:5px solid var(--turmeric)}
+h1{margin:0;font-size:1.6rem}header p{margin:0}header a{color:#fff}
+main,.tools{max-width:640px;margin:auto;padding:12px 16px}
+input,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:6px;font:inherit}
+button{font:inherit;min-height:40px;padding:6px 14px;border:1px solid var(--leaf);border-radius:20px;background:#fff;color:var(--leaf)}
+button[aria-pressed=true]{background:var(--leaf);color:#fff}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+#cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0}#cats button{white-space:nowrap}
+.dish{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.dish img,.noimg{width:104px;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--line)}
+.dish h3{margin:0}.dish p{margin:2px 0}.off{opacity:.6}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.add,.primary{background:var(--chili);border-color:var(--chili);color:#fff;font-weight:600}
+.bar{position:fixed;bottom:0;left:0;right:0;width:100%;min-height:58px;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
+dialog{width:100%;max-width:640px;max-height:90dvh;margin:auto auto 0;border:0;border-radius:16px 16px 0 0;padding:16px}
+dialog::backdrop{background:#0007}
+.line{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:10px}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.total{font-weight:700;border-top:2px solid var(--ink)}
+fieldset{border:0;padding:0;display:flex;gap:20px}fieldset input{width:auto}
+.submit{position:sticky;bottom:0;width:100%;min-height:50px;margin-top:10px}
+.error,.soldout{color:var(--chili);font-weight:600}
+.state{text-align:center;padding:32px 0}
+.status{font-size:2rem;margin:8px 0;color:var(--leaf)}.status.cancelled{color:var(--chili)}
+.timeline{border-left:3px solid var(--turmeric);list-style:none;padding-left:14px}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;text-align:center}
+.qr{max-width:240px;width:100%}.big{font-size:1.5rem}

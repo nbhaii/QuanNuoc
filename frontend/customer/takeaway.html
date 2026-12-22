@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đặt mang về</title>
+<link rel="stylesheet" href="../shared/css/style.css">
+</head>
+<body data-mode="takeaway">
+<header><h1>Đặt mang về</h1><p>Đến quán nhận món</p></header>
+<div class="tools">
+<input id="search" type="search" placeholder="Tìm món" aria-label="Tìm món">
+<nav id="cats"></nav>
+</div>
+<main id="menu"><p class="state">Đang tải thực đơn…</p></main>
+<button id="openCart" class="bar primary" hidden></button>
+<dialog id="cart">
+<div class="sum"><h2>Giỏ hàng</h2><button id="closeCart">Đóng</button></div>
+<div id="lines"></div>
+<div class="sum total"><span>Tạm tính</span><span id="total"></span></div>
+<form id="orderForm">
+<p><input name="name" placeholder="Họ tên" maxlength="100" required></p>
+<p><input name="phone" type="tel" inputmode="numeric" placeholder="Số điện thoại" pattern="0[0-9]{9}" maxlength="10" required></p>
+<textarea name="note" placeholder="Ghi chú cho đơn (không bắt buộc)" maxlength="500"></textarea>
+<fieldset><label><input type="radio" name="payment" value="cash" checked> Tiền mặt</label><label><input type="radio" name="payment" value="bank_transfer"> Chuyển khoản</label></fieldset>
+<p id="error" class="error" role="alert"></p>
+<button id="submit" class="submit primary">Đặt món</button>
+</form>
+</dialog>
+<script src="../shared/js/config.js"></script>
+<script src="../shared/js/common.js"></script>
+<script src="js/menu.js"></script>
+</body>
+</html>
