@@ -12,7 +12,7 @@ create type public.user_role       as enum ('OWNER','STAFF');
 create type public.order_type      as enum ('dine_in','takeaway');
 create type public.order_status    as enum ('pending','confirmed','preparing','ready','completed','cancelled');
 create type public.payment_method  as enum ('cash','bank_transfer');
-create type public.payment_status  as enum ('unpaid','pending','paid','refunded');
+create type public.payment_status  as enum ('unpaid','pending','paid','refunded','cancelled');
 create type public.telegram_status as enum ('pending','sent','failed');
 create type public.table_status    as enum ('empty','occupied','reserved');
 
