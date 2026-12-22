@@ -179,6 +179,13 @@ router.patch('/staff/:id', async (req, res) => {
   if (!data) return fail(res, 404, 'NOT_FOUND', 'Không tìm thấy nhân viên');
   return ok(res, data);
 });
+router.put('/staff/:id/password', async (req, res) => {
+  const p = z.object({ password: z.string().min(10).max(200) }).safeParse(req.body);
+  if (!p.success) return fail(res, 400, 'VALIDATION_ERROR', 'Mật khẩu phải có ít nhất 10 ký tự');
+  const { data, error } = await supabase.auth.admin.updateUserById(req.params.id, { password: p.data.password });
+  if (error || !data.user) return fail(res, 400, 'PASSWORD_RESET_FAILED', 'Không thể đặt lại mật khẩu');
+  return ok(res, { id: data.user.id }, 'Đã đặt lại mật khẩu');
+});
 router.put('/settings', async (req, res) => {
   const p = z.object({
     restaurant_info: z.object({ name: z.string().max(120), address: z.string().max(250), phone: z.string().max(30), logo_url: z.string().url().or(z.literal('')).optional() }),
