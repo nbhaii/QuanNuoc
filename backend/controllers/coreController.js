@@ -79,7 +79,7 @@ export const products = async (_req, res) => {
     const variants = (p.product_variants || []).sort((a, b) => a.sort_order - b.sort_order);
     return { ...p, variants, price_from: variants.length ? Math.min(...variants.map(v => Number(v.price))) : 0 };
   });
-  return ok(res, { items });
+  return ok(res, items);
 };
 
 export const tableByQr = async (req, res) => {
@@ -104,7 +104,7 @@ export const createOrder = async (req, res) => {
   if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', parsed.error.issues[0]?.message || 'Dữ liệu đơn không hợp lệ');
   const p = parsed.data;
   if (p.order_type === 'dine_in' && !p.qr_token) return fail(res, 400, 'INVALID_QR_TOKEN', 'Thiếu mã QR bàn');
-  if (p.order_type === 'takeaway' && (!p.customer_name || !/^0\\d{9}$/.test(p.customer_phone || '')))
+  if (p.order_type === 'takeaway' && (!p.customer_name || !/^0\d{9}$/.test(p.customer_phone || '')))
     return fail(res, 400, 'INVALID_CUSTOMER', 'Vui lòng nhập tên và số điện thoại 10 số hợp lệ');
 
   const { data, error } = await db.rpc('create_order', {
