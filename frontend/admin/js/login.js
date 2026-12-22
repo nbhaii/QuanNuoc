@@ -1,3 +1,4 @@
+const $ = (selector) => document.querySelector(selector);
 $('#login').onsubmit = async (event) => {
   event.preventDefault();
   const button = $('#login button[type="submit"], #login button');
