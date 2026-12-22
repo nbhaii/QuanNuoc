@@ -13,7 +13,7 @@ const recipientSchema = z.object({
 const patchSchema = z
   .object({ name: z.string().trim().min(1).max(100), is_active: z.boolean() })
   .partial();
-const testSchema = z.object({ chat_id: z.string().trim().regex(/^-?\\d+$/, 'chat_id phải là số').optional() });
+const testSchema = z.object({ chat_id: z.string().trim().regex(/^-?\d+$/, 'chat_id phải là số').optional() });
 
 export const listRecipients = async (req, res) => {
   const { data, error } = await supabase
@@ -87,3 +87,4 @@ export const retryOne = async (req, res) => {
   const r = await tg.retryLog(log);
   r.ok ? ok(res, r, 'Đã gửi lại') : fail(res, 502, 'TELEGRAM_FAILED', r.error);
 };
+
