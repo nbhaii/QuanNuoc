@@ -3,6 +3,7 @@ const orderStatusText = {
   pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', preparing: 'Đang chuẩn bị',
   ready: 'Sẵn sàng', completed: 'Hoàn thành', cancelled: 'Đã hủy'
 };
+const productActionButton = (label, action) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', action); return b; };
 const nextOrderStatus = {
   pending: 'confirmed', confirmed: 'preparing', preparing: 'ready', ready: 'completed'
 };
@@ -56,6 +57,16 @@ function renderOrders() {
       button.addEventListener('click', () => updateStatus(order.id, next));
       actions.appendChild(button);
     }
+    const payment = order.payments?.[0];
+    if (payment && ['unpaid', 'pending'].includes(payment.status)) {
+      actions.appendChild(productActionButton('Xác nhận thu', async () => {
+        const amount = moneyOrder(payment.amount);
+        if (!confirm('Xác nhận đã nhận đủ ' + amount + '?')) return;
+        try { await api('PATCH', '/api/admin/payments/' + payment.id + '/confirm'); await loadOrders(); }
+        catch (error) { alert(error.message); }
+      }));
+    }
+    if (typeof printBill === 'function') actions.appendChild(productActionButton('In bill', () => printBill(order.id)));
     if (!['completed', 'cancelled'].includes(order.status)) {
       const cancel = document.createElement('button');
       cancel.type = 'button';
