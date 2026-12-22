@@ -4,7 +4,7 @@ Khách quét QR trên bàn (hoặc đặt mang về) để gọi món. Nhân vi�
 
 Tài liệu yêu cầu gốc: `MASTER_PROMPT_V3.md`. Danh sách kiểm thử: `docs/TEST_CHECKLIST.md`. Tình trạng chức năng: `docs/CHECKLIST_CHUC_NANG.md` (lập trước khi gộp).
 
-> **Chưa chạy thật được:** backend API (GĐ3) và phần lớn giao diện admin (GĐ5) chưa làm.
+**Tiến độ:** đợt tích hợp đầu đã bổ sung API nền tảng cho đăng nhập, thực đơn, QR bàn, tạo đơn, theo dõi đơn và API trạng thái đơn. Giao diện Admin CRUD đầy đủ và kiểm thử end-to-end vẫn đang được hoàn thiện; chưa coi là sẵn sàng mở bán.
 
 ## 1. Kiến trúc
 
@@ -32,6 +32,11 @@ Admin (trình duyệt) ─┼─► Frontend tĩnh (Vercel) │
 2. Vào **SQL Editor**, chạy lần lượt (đúng thứ tự), mỗi file một lần:
    `schema.sql`, `functions.sql`, `policies.sql`, `storage.sql`, `seed.sql`, `reports.sql` (đều trong `database/`).
 3. Realtime và bucket ảnh đã được các file SQL tạo sẵn.
+
+**Nếu database cũ đã chạy schema/functions trước thay đổi trạng thái thanh toán:** không chạy lại toàn bộ `schema.sql` hoặc `functions.sql`. Chạy riêng hai file trong `database/migrations/` theo thứ tự:
+   - `001_add_cancelled_payment_status.sql`; đợi lệnh hoàn tất.
+   - `002_sync_payment_on_order_cancel.sql`.
+   Database mới thì chỉ cần chạy `schema.sql` và `functions.sql` bản hiện tại, không cần chạy migrations.
 4. **Authentication > Sign In / Providers > Email**: tắt "Allow new users to sign up" (hệ thống không cho tự đăng ký).
 5. Lấy `Project URL`, publishable key và secret key ở **Project Settings > API Keys**.
 
