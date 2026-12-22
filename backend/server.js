@@ -11,6 +11,7 @@ import { start as startTelegramRetry } from './cron/telegramRetry.js';
 import { fail } from './utils/response.js';
 
 const app = express();
+app.set('trust proxy', 1); // Render đứng sau reverse proxy; cần để rate-limit nhận diện IP đúng.
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: env.allowedOrigins }));
