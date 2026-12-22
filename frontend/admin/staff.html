@@ -10,9 +10,15 @@
 </head>
 <body data-page="staff">
 <aside id="nav"></aside>
-<main class="stack"><h1>Nhân viên</h1>
-<div class="row tools"><button disabled>Thêm nhân viên</button></div><div class="card scroll"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Hoạt động</th></tr></thead><tbody><tr><td class="empty" colspan="4">Chưa có nhân viên.</td></tr></tbody></table></div>
+<main class="stack">
+  <h1>Nhân viên</h1>
+  <div class="row tools"><button id="add-staff" type="button">Thêm nhân viên</button></div>
+  <p id="staff-message" role="status"></p>
+  <div class="card scroll"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Hoạt động</th><th>Thao tác</th></tr></thead><tbody id="staff-body"></tbody></table></div>
 </main>
+<script src="../shared/js/config.js"></script>
+<script src="../shared/js/admin-api.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/staff.js"></script>
 </body>
 </html>
