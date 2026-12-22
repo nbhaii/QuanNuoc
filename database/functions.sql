@@ -267,6 +267,15 @@ begin
   insert into public.order_events (order_id, old_status, new_status, changed_by, note)
   values (p_order_id, v_old, p_new, p_actor, nullif(btrim(p_note), ''));
 
+  -- Keep payment state consistent with cancellation in the same transaction.
+  if p_new = 'cancelled' then
+    update public.payments
+       set status = case when status = 'paid' then 'refunded'::public.payment_status
+                         else 'cancelled'::public.payment_status end
+     where order_id = p_order_id
+       and status in ('unpaid', 'pending', 'paid');
+  end if;
+
   return v_order;
 end $$;
 
