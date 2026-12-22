@@ -28,14 +28,21 @@ const dbError = (res, error, fallback = 'Lỗi cơ sở dữ liệu') => {
   const known = [
     'INVALID_REQUEST_ID', 'INVALID_ITEMS', 'NOTE_TOO_LONG', 'INVALID_QR_TOKEN',
     'INVALID_CUSTOMER_NAME', 'INVALID_PHONE', 'INVALID_ORDER_TYPE',
-    'INVALID_QUANTITY', 'PRODUCT_UNAVAILABLE', 'INVALID_TOTAL',
+    'INVALID_QUANTITY', 'PRODUCT_UNAVAILABLE', 'INVALID_TOTAL', 'ORDER_NOT_FOUND',
+    'INVALID_TRANSITION', 'CANCEL_REASON_REQUIRED', 'FORBIDDEN', 'LAST_OWNER',
   ];
   const code = known.find((x) => message.includes(x));
   if (code) {
-    const status = code === 'PRODUCT_UNAVAILABLE' ? 409 : 400;
-    return fail(res, status, code, code === 'PRODUCT_UNAVAILABLE'
+    const status = code === 'PRODUCT_UNAVAILABLE' || code === 'INVALID_TRANSITION' ? 409
+      : code === 'ORDER_NOT_FOUND' ? 404 : code === 'FORBIDDEN' ? 403 : 400;
+    const message = code === 'PRODUCT_UNAVAILABLE'
       ? (error.details || 'Một món không còn bán, vui lòng tải lại thực đơn')
-      : 'Thông tin đơn hàng không hợp lệ');
+      : code === 'ORDER_NOT_FOUND' ? 'Không tìm thấy đơn hàng'
+      : code === 'INVALID_TRANSITION' ? 'Không thể chuyển đơn sang trạng thái này'
+      : code === 'FORBIDDEN' ? 'Bạn không có quyền thực hiện thao tác này'
+      : code === 'CANCEL_REASON_REQUIRED' ? 'Vui lòng nhập lý do hủy đơn'
+      : 'Thông tin đơn hàng không hợp lệ';
+    return fail(res, status, code, message);
   }
   console.error('Supabase API error:', message);
   return fail(res, 500, 'DB_ERROR', fallback);
