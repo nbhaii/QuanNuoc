@@ -67,6 +67,21 @@ select pg_temp.fails(format('select change_order_status(%L,''cancelled'',%L)', :
 select change_order_status(:'oid','ready',:'staff');
 select change_order_status(:'oid','completed',:'staff');
 select pg_temp.fails(format('select change_order_status(%L,''cancelled'',%L,''x'')', :'oid', :'owner'),'INVALID_TRANSITION','đơn completed không hủy được');
+-- Hủy đơn chuyển khoản chưa thu: payment phải thành cancelled.
+select id as pending_oid from orders where client_request_id='req-00000006' \gset
+select change_order_status(:'pending_oid','cancelled',:'owner','Khách hủy');
+select pg_temp.ok((select status from payments where order_id=:'pending_oid') = 'cancelled', 'hủy đơn chưa thanh toán => payment cancelled');
+
+-- Hủy đơn đã thu tiền: payment phải thành refunded.
+select create_order('req-cancel-paid-1','takeaway',
+  '[{"variant_id":"30000000-0000-0000-0000-000000000001","quantity":1}]',
+  p_customer_name => 'Lan', p_customer_phone => '0901234569');
+select id as paid_oid from orders where client_request_id='req-cancel-paid-1' \gset
+select id as paid_pid from payments where order_id=:'paid_oid' \gset
+select confirm_payment(:'paid_pid', :'staff');
+select change_order_status(:'paid_oid','cancelled',:'owner','Hoàn tiền đơn test');
+select pg_temp.ok((select status from payments where id=:'paid_pid') = 'refunded', 'hủy đơn đã thanh toán => payment refunded');
+
 select pg_temp.ok((select status from dining_tables) = 'empty', 'bàn tự về empty');
 select pg_temp.ok((select count(*) from order_events where order_id=:'oid') = 5, 'ghi đủ 5 sự kiện');
 
@@ -91,7 +106,7 @@ reset role;
 -- ===== STAFF =====
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
 set role authenticated;
-select pg_temp.ok((select count(*) from orders) = 3, 'STAFF xem được đơn');
+select pg_temp.ok((select count(*) from orders) = 4, 'STAFF xem được đơn');
 select pg_temp.ok((select count(*) from profiles) = 1, 'STAFF chỉ xem hồ sơ của mình');
 select pg_temp.ok((select count(*) from settings) = 2, 'STAFF không xem cấu hình Telegram');
 select pg_temp.fails('update orders set total_amount=0','permission denied','STAFF không sửa thẳng đơn');

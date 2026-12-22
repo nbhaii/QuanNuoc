@@ -30,7 +30,7 @@ function bankHtml(bank, amount) {
   if (!bank) return '<p>Vui lòng hỏi nhân viên thông tin chuyển khoản.</p>';
   return `<div class="box"><h3>Chuyển khoản</h3>
     ${bank.qr_image_url ? `<img class="qr" src="${esc(bank.qr_image_url)}" alt="QR ngân hàng">` : ''}
-    <p>${esc(bank.bank_name)}<br><b class="big">${esc(bank.account_number)}</b><br>${esc(bank.account_name)}</p>
+    <p>${esc(bank.bank_name)}<br><b class="big">${esc(bank.account_number)}</b><br>${esc(bank.account_name || bank.account_holder)}</p>
     <p>Số tiền: <b>${money(amount)}</b></p>
     <p>Nhân viên sẽ kiểm tra và xác nhận đã nhận tiền.</p></div>`;
 }

@@ -1,5 +1,7 @@
 # BẢNG CHỨC NĂNG VÀ KẾT QUẢ KIỂM TRA (đối chiếu Master Prompt V3)
 
+> **Cập nhật 22/12/2026 – PR #1:** tài liệu bên dưới là ảnh chụp đánh giá trước khi tích hợp. Trên nhánh `fix/complete-system-integration` đã bổ sung core API, API quản trị OWNER, các trang Admin đơn hàng/thực đơn/bàn/nhân viên/cấu hình, migrations thanh toán và CI kiểm tra cú pháp. Chưa đánh dấu các hạng mục này là kiểm thử thực tế đạt; cần chạy smoke test với Supabase staging và kiểm thử thao tác trên trình duyệt/điện thoại.
+
 Ngày kiểm tra: 21/12/2026. Cách kiểm tra: đọc code trong 5 file zip và README đã gửi. **Chưa chạy** code, nên mục "Có" nghĩa là có code, chưa chắc chạy đúng.
 
 Ký hiệu: ✅ Có và khớp spec · ⚠️ Có nhưng lệch hoặc sẽ lỗi · ❌ Chưa có

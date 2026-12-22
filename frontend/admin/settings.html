@@ -10,36 +10,50 @@
 </head>
 <body data-page="settings">
 <aside id="nav"></aside>
-<main class="stack"><h1>Cấu hình</h1>
-<form class="card stack"><h2>Thông tin quán</h2><label>Tên quán<input></label><label>Địa chỉ<input></label><label>Số điện thoại<input></label><h2>Ngân hàng</h2><label>Ngân hàng<input></label><label>Số tài khoản<input></label><label>Chủ tài khoản<input></label><button type="button" disabled>Lưu cấu hình</button></form>
-<section id="telegram-section">
-  <h2>Thông báo Telegram</h2>
-  <form id="tg-form">
-    <input id="tg-chat-id" placeholder="Chat ID (vd: 123456789 hoặc -100123...)" required>
-    <input id="tg-name" placeholder="Tên người nhận" required>
-    <button type="submit">Thêm</button>
+<main class="stack">
+  <h1>Cấu hình</h1>
+  <form id="settings-form" class="card stack">
+    <h2>Thông tin quán</h2>
+    <label>Tên quán<input id="restaurant-name" maxlength="120" required></label>
+    <label>Địa chỉ<input id="restaurant-address" maxlength="250"></label>
+    <label>Số điện thoại<input id="restaurant-phone" maxlength="30"></label>
+    <label>Logo URL<input id="restaurant-logo" type="url"></label>
+    <h2>Ngân hàng</h2>
+    <label>Ngân hàng<input id="bank-name" maxlength="120"></label>
+    <label>Số tài khoản<input id="bank-number" maxlength="50"></label>
+    <label>Chủ tài khoản<input id="bank-holder" maxlength="120"></label>
+    <label>Ảnh QR ngân hàng URL<input id="bank-qr" type="url"></label>
+    <p id="settings-message" role="status"></p>
+    <button type="submit">Lưu cấu hình</button>
   </form>
-  <button id="tg-test-all">Gửi thử tất cả</button>
-  <table>
-    <thead><tr><th>Tên</th><th>Chat ID</th><th>Bật</th><th></th></tr></thead>
-    <tbody id="tg-recipients"></tbody>
-  </table>
-
-  <h3>Log gửi tin</h3>
-  <select id="tg-log-filter">
-    <option value="">Tất cả</option>
-    <option value="failed">Lỗi</option>
-    <option value="sent">Đã gửi</option>
-  </select>
-  <table>
-    <thead><tr><th>Thời gian</th><th>Đơn</th><th>Chat ID</th><th>Trạng thái</th><th>Lỗi</th><th>Retry</th><th></th></tr></thead>
-    <tbody id="tg-logs"></tbody>
-  </table>
-</section>
+  <section id="telegram-section">
+    <h2>Thông báo Telegram</h2>
+    <form id="tg-form">
+      <input id="tg-chat-id" placeholder="Chat ID (vd: 123456789 hoặc -100123...)" required>
+      <input id="tg-name" placeholder="Tên người nhận" required>
+      <button type="submit">Thêm</button>
+    </form>
+    <button id="tg-test-all" type="button">Gửi thử tất cả</button>
+    <table>
+      <thead><tr><th>Tên</th><th>Chat ID</th><th>Bật</th><th></th></tr></thead>
+      <tbody id="tg-recipients"></tbody>
+    </table>
+    <h3>Log gửi tin</h3>
+    <select id="tg-log-filter">
+      <option value="">Tất cả</option>
+      <option value="failed">Lỗi</option>
+      <option value="sent">Đã gửi</option>
+    </select>
+    <table>
+      <thead><tr><th>Thời gian</th><th>Đơn</th><th>Chat ID</th><th>Trạng thái</th><th>Lỗi</th><th>Retry</th><th></th></tr></thead>
+      <tbody id="tg-logs"></tbody>
+    </table>
+  </section>
 </main>
 <script src="../shared/js/config.js"></script>
 <script src="../shared/js/admin-api.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/telegram-settings.js"></script>
 </body>
 </html>
