@@ -13,6 +13,7 @@ const recipientSchema = z.object({
 const patchSchema = z
   .object({ name: z.string().trim().min(1).max(100), is_active: z.boolean() })
   .partial();
+const testSchema = z.object({ chat_id: z.string().trim().regex(/^-?\d+$/, 'chat_id phải là số').optional() });
 
 export const listRecipients = async (req, res) => {
   const { data, error } = await supabase
@@ -50,8 +51,10 @@ export const deleteRecipient = async (req, res) => {
 };
 
 export const sendTest = async (req, res) => {
+  const parsed = testSchema.safeParse(req.body || {});
+  if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', parsed.error.issues[0].message);
   try {
-    const chatId = req.body?.chat_id ? String(req.body.chat_id) : null;
+    const chatId = parsed.data.chat_id || null;
     const results = await tg.sendTest(chatId);
     const allOk = results.every((r) => r.ok);
     ok(res, results, allOk ? 'Gửi thử thành công' : 'Một số người nhận bị lỗi');
@@ -75,10 +78,13 @@ export const listLogs = async (req, res) => {
 };
 
 export const retryOne = async (req, res) => {
-  const { data: log } = await supabase
-    .from('telegram_logs').select('*').eq('id', req.params.log_id).single();
+  const { data: log, error } = await supabase
+    .from('telegram_logs').select('*').eq('id', req.params.log_id).maybeSingle();
+  if (error) return fail(res, 500, 'DB_ERROR', error.message);
   if (!log) return fail(res, 404, 'NOT_FOUND', 'Không tìm thấy log');
-  if (log.status === 'sent') return fail(res, 400, 'ALREADY_SENT', 'Tin này đã gửi thành công');
+  if (log.status === 'sent') return fail(res, 409, 'ALREADY_SENT', 'Tin này đã gửi thành công');
+  if (log.status !== 'failed') return fail(res, 409, 'NOT_RETRYABLE', 'Chỉ có thể gửi lại log đang lỗi');
   const r = await tg.retryLog(log);
   r.ok ? ok(res, r, 'Đã gửi lại') : fail(res, 502, 'TELEGRAM_FAILED', r.error);
 };
+
