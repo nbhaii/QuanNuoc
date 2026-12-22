@@ -40,10 +40,10 @@ router.get('/categories', async (_req, res) => {
 });
 
 router.get('/products', async (_req, res) => {
-  const { data, error } = await supabaseAdmin.from('products').select('id,category_id,name,description,image_url,is_available,sort_order,product_variants(id,name,price,sort_order)').eq('is_active', true).order('sort_order');
+  const { data, error } = await supabaseAdmin.from('products').select('id,category_id,name,description,image_url,is_available,sort_order,product_variants(id,name,price,sort_order,is_active)').eq('is_active', true).order('sort_order');
   if (error) return fail(res, 500, 'DB_ERROR', 'Không tải được thực đơn');
   const items = (data || []).map((p) => {
-    const variants = (p.product_variants || []).sort((a, b) => a.sort_order - b.sort_order).map((v) => ({ id: v.id, name: v.name, price: Number(v.price) }));
+    const variants = (p.product_variants || []).filter((v) => v.is_active).sort((a, b) => a.sort_order - b.sort_order).map((v) => ({ id: v.id, name: v.name, price: Number(v.price) }));
     return { id: p.id, category_id: p.category_id, name: p.name, description: p.description, image_url: p.image_url, is_available: p.is_available && variants.length > 0, variants, price_from: variants.length ? Math.min(...variants.map((v) => v.price)) : 0 };
   });
   return ok(res, items);
