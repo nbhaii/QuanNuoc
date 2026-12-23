@@ -12,6 +12,11 @@ Schema có 14 bảng chính: profiles, categories, products, product_variants, d
 Đã có RPC create_order, change_order_status, confirm_payment, record_bill_print; RLS và Realtime publication cho orders, order_items, dining_tables.
 Backend hiện mount health, Telegram admin và billing; thiếu các route khách hàng/auth/order được frontend sử dụng.
 
+## Migration 20261223_payment_cancel_sync.sql
+1. Add enum value cancelled with IF NOT EXISTS; commit before defining a function that uses the new enum label.
+2. Replace change_order_status so cancellation and payment state update in the same transaction: unpaid/pending becomes cancelled; paid becomes refunded (the actual refund must still be performed outside this database state change).
+3. Re-running is safe for the enum addition; review function definition before applying.
+
 ## Migration 20261223_one_open_order_per_table.sql
 1. Chạy trong transaction.
 2. Preflight đếm các bàn có hơn một đơn không ở trạng thái completed/cancelled. Nếu có, migration raise exception và rollback; không tự chọn/xóa/hủy đơn.
