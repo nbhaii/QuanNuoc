@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { authenticate, requireRole } from '../middleware/auth.js';
+import * as c from '../controllers/adminOrderController.js';
+const router = Router();
+router.use(authenticate, requireRole('STAFF', 'OWNER'));
+router.get('/', c.listOrders);
+router.get('/:id', c.getOrder);
+router.patch('/:id/status', c.updateStatus);
+router.post('/:id/cancel', c.cancelOrder);
+export default router;
