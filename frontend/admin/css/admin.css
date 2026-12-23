@@ -35,3 +35,20 @@ form.card{max-width:520px}.login{max-width:360px;margin:15vh auto}
 .variant-editor{display:grid;gap:8px}
 .variant-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:8px}
 @media(max-width:760px){.variant-row{grid-template-columns:1fr 1fr}.variant-row .inline-check{grid-column:1}.variant-row button{grid-column:2;justify-self:end}.page-heading{align-items:center}}
+
+
+/* Phase 2B — staff payment confirmation */
+.orders-page{max-width:1500px}
+.orders-page .page-heading{justify-content:space-between;align-items:flex-start}
+.order-filters{gap:10px;flex-wrap:wrap}
+.order-filters input{min-width:240px;flex:1}
+.order-filters select{min-width:210px}
+.status.pending{background:#fff2d8;color:#855600}
+.order-actions{min-width:190px;white-space:normal}
+.order-actions>button{width:100%;margin-bottom:6px}
+.payment-change{display:flex;gap:5px;align-items:center}
+.payment-change select{min-width:0;flex:1;padding:7px;font-size:.82rem}
+.payment-change button{padding:7px 9px;font-size:.82rem}
+.pagination{justify-content:flex-end;align-items:center}
+.pagination button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){.order-filters input,.order-filters select{width:100%}.order-actions{min-width:160px}}
