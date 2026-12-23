@@ -40,7 +40,7 @@ export const productUpdateSchema = z.object({
   is_available: z.boolean().optional(),
   is_active: z.boolean().optional(),
   sort_order: sortOrder,
-}).strict().refine((value) => Object.keys(value).length > 0, 'EMPTY_UPDATE');
+}).partial().strict().refine((value) => Object.keys(value).length > 0, 'EMPTY_UPDATE');
 
 export const variantCreateSchema = variantSchema;
 export const variantUpdateSchema = variantSchema.partial().extend({
