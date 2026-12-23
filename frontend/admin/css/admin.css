@@ -66,3 +66,20 @@ form.card{max-width:520px}.login{max-width:360px;margin:15vh auto}
 .order-timeline li{padding-left:4px}
 .detail-actions{justify-content:flex-end;flex-wrap:wrap}
 @media(max-width:760px){.date-filter{width:100%;justify-content:space-between}.date-filter input{flex:1}.detail-actions>*{flex:1}}
+
+
+/* Phase 3 — table and QR administration */
+.tables-page{max-width:1500px}
+.tables-page .page-heading{justify-content:space-between;align-items:flex-start}
+.qr-dialog{width:min(520px,calc(100% - 24px))}
+.qr-dialog>section{max-width:none;border:0;text-align:center;align-items:center}
+.qr-code{min-height:230px;display:flex;align-items:center;justify-content:center;padding:8px;background:#fff;border-radius:8px}
+.qr-code img,.qr-code canvas{max-width:100%;height:auto}
+#qr-link{max-width:100%;overflow-wrap:anywhere;font-size:.85rem}
+.qr-dialog .row{width:100%;justify-content:center;flex-wrap:wrap}
+@media print{
+  body:has(#qr-dialog[open])>*:not(#qr-dialog){display:none!important}
+  #qr-dialog[open]{position:static;display:block!important;border:0;box-shadow:none;width:100%;max-width:none;max-height:none}
+  #qr-dialog[open]>section{box-shadow:none}
+  #qr-dialog button,#qr-hint,#qr-link{display:none!important}
+}
