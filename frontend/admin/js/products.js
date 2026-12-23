@@ -33,7 +33,7 @@ function renderProducts() {
       <td><span class="status ${item.is_available ? 'active' : 'inactive'}">${item.is_available ? 'Còn hàng' : 'Hết hàng'}</span></td>
       <td><span class="status ${item.is_active ? 'active' : 'inactive'}">${item.is_active ? 'Đang hiện' : 'Đã ẩn'}</span></td>
       <td class="actions"><button class="ghost" data-product-edit="${item.id}">Sửa</button>
-      ${item.is_active ? `<button class="ghost danger-text" data-product-hide="${item.id}">Ẩn món</button>` : ''}</td>
+      ${item.is_active ? `<button class="ghost danger-text" data-product-hide="${item.id}">Ẩn món</button>` : `<button class="ghost" data-product-toggle="${item.id}">Hiện món</button>`}</td>
     </tr>`;
   }).join('') : '<tr><td colspan="6" class="empty">Chưa có sản phẩm.</td></tr>';
 }
@@ -100,6 +100,7 @@ document.addEventListener('click', async event => {
   const toggleCategory = event.target.closest('[data-category-toggle]');
   const editProduct = event.target.closest('[data-product-edit]');
   const hideProduct = event.target.closest('[data-product-hide]');
+  const showProduct = event.target.closest('[data-product-toggle]');
   const removeVariant = event.target.closest('.remove-variant');
   try {
     if (editCategory) openCategory(menu.categories.find(item => item.id === editCategory.dataset.categoryEdit));
@@ -110,6 +111,11 @@ document.addEventListener('click', async event => {
       await loadMenu();
     }
     if (editProduct) openProduct(menu.products.find(item => item.id === editProduct.dataset.productEdit));
+    if (showProduct) {
+      await api('PATCH', '/api/admin/menu/products/' + showProduct.dataset.productToggle, { is_active: true });
+      notify('Đã hiện món trong thực đơn.');
+      await loadMenu();
+    }
     if (hideProduct && confirm('Ẩn món này khỏi thực đơn khách hàng?')) {
       await api('POST', '/api/admin/menu/products/' + hideProduct.dataset.productHide + '/hide');
       notify('Đã ẩn món khỏi thực đơn.');
@@ -152,7 +158,7 @@ $('#product-form').addEventListener('submit', async event => {
     price: Number(row.querySelector('[name="variant_price"]').value),
     is_active: row.querySelector('[name="variant_active"]').checked,
   }));
-  if (!variants.length || variants.some(v => !v.name || !Number.isInteger(v.price) || v.price <= 0)) {
+  if (!variants.some(v => v.is_active) || variants.some(v => !v.name || !Number.isInteger(v.price) || v.price <= 0)) {
     notify('Mỗi món cần ít nhất một size có tên và giá lớn hơn 0.', true);
     return;
   }
