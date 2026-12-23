@@ -9,8 +9,12 @@ test('migration protects one active order per table in the database', async () =
   assert.match(sql, /for update/i);
   assert.match(sql, /DUPLICATE_OPEN_ORDERS_EXIST/);
 });
-test('public tracking response is an explicit allow-list', async () => {
+test('public tracking query explicitly selects only public order fields', async () => {
   const source = await readFile(new URL('../controllers/orderController.js', import.meta.url), 'utf8');
-  assert.match(source, /order_code, order_type, status, total_amount, created_at/);
-  assert.doesNotMatch(source, /customer_phone|client_request_id|created_by/);
+  assert.match(source, /\.select\('id, order_code, order_type, status, total_amount, created_at/);
+  const publicPayload = source.match(/return ok\(res, \{\s*order_code:[\s\S]*?\n  \}\);/)?.[0] || '';
+  assert.ok(publicPayload, 'tracking payload must be an explicit allow-list');
+  for (const field of ['customer_phone', 'client_request_id', 'created_by', 'session_id', 'table_id']) {
+    assert.equal(publicPayload.includes(field), false, 'tracking must not expose ' + field);
+  }
 });
