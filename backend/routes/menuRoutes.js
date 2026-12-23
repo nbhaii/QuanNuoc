@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import * as c from '../controllers/menuController.js';
+const router = Router();
+const publicReadLimit = rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false });
+router.get('/categories', publicReadLimit, c.categories);
+router.get('/products', publicReadLimit, c.products);
+router.get('/tables/qr/:token', publicReadLimit, c.tableByQr);
+router.get('/settings/public', publicReadLimit, c.publicSettings);
+export default router;
