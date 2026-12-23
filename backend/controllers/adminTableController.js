@@ -74,10 +74,11 @@ export async function updateTable(req, res) {
 export async function resetQr(req, res) {
   if (!UUID.test(req.params.id)) return fail(res, 400, 'INVALID_TABLE_ID', 'ID bàn không hợp lệ');
   const { data: current, error: currentError } = await supabase.from('dining_tables')
-    .select('id,table_name,is_active').eq('id', req.params.id).maybeSingle();
+    .select('id,table_name,is_active,status').eq('id', req.params.id).maybeSingle();
   if (currentError) return dbError(res, currentError, 'Không kiểm tra được bàn');
   if (!current) return fail(res, 404, 'TABLE_NOT_FOUND', 'Không tìm thấy bàn');
   if (!current.is_active) return fail(res, 409, 'TABLE_INACTIVE', 'Hãy bật bàn trước khi đổi mã QR');
+  if (current.status !== 'empty') return fail(res, 409, 'TABLE_OCCUPIED', 'Chỉ nên đổi mã QR khi bàn đang trống');
   const token = randomBytes(16).toString('hex');
   const { data, error } = await supabase.from('dining_tables').update({ qr_token: token })
     .eq('id', req.params.id).select('id,table_name,zone,capacity,is_active,status,qr_token,created_at').single();
