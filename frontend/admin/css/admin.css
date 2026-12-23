@@ -52,3 +52,17 @@ form.card{max-width:520px}.login{max-width:360px;margin:15vh auto}
 .pagination{justify-content:flex-end;align-items:center}
 .pagination button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:760px){.order-filters input,.order-filters select{width:100%}.order-actions{min-width:160px}}
+
+
+/* Phase 2C — order detail and filtering */
+.date-filter{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--mute)}
+.date-filter input{width:auto;min-width:140px}
+.order-detail-dialog{width:min(850px,calc(100% - 24px))}
+.order-detail-dialog>section{max-width:none;border:0;max-height:88vh;overflow:auto}
+.order-detail-dialog h3{margin:14px 0 4px;font-size:1rem}
+.detail-summary{padding:12px;border:1px solid var(--line);border-radius:10px}
+.detail-summary p{margin:4px 0}
+.order-timeline{display:grid;gap:8px;padding-left:22px}
+.order-timeline li{padding-left:4px}
+.detail-actions{justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:760px){.date-filter{width:100%;justify-content:space-between}.date-filter input{flex:1}.detail-actions>*{flex:1}}
