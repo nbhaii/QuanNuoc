@@ -10,7 +10,7 @@ export const categoryCreateSchema = z.object({
   sort_order: sortOrder,
 }).strict();
 
-export const categoryUpdateSchema = categoryCreateSchema.partial()
+export const categoryUpdateSchema = categoryCreateSchema.extend({ is_active: z.boolean().optional() }).partial()
   .refine((value) => Object.keys(value).length > 0, 'EMPTY_UPDATE');
 
 const variantSchema = z.object({
