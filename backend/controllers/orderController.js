@@ -10,9 +10,8 @@ const orderSchema = z.object({
   session_id: z.string().uuid().optional(),
   payment_method: z.enum(['cash', 'bank_transfer']).default('cash'),
   note: z.string().max(500).optional().default(''),
-  items: z.array(z.object({ variant_id: z.string().uuid(), quantity: z.number().int().min(1).max(99), note: z.string().max(200).optional().default('') }).strict()).min(1).max(50),
-}).strict();
-
+  items: z.array(z.object({ variant_id: z.string().uuid(), quantity: z.number().int().min(1).max(99), note: z.string().max(200).optional().default('') })).min(1).max(50),
+});
 function mapOrderError(message = '') {
   if (message.includes('INVALID_QR_TOKEN')) return [404, 'TABLE_NOT_FOUND', 'Mã QR không hợp lệ hoặc bàn đã ngừng hoạt động'];
   if (message.includes('TABLE_HAS_OPEN_ORDER') || message.includes('uq_orders_one_open_per_table')) return [409, 'TABLE_HAS_OPEN_ORDER', 'Bàn đang có đơn chưa hoàn tất. Vui lòng chờ nhân viên xử lý đơn hiện tại.'];
@@ -41,7 +40,7 @@ export async function createOrder(req, res) {
 }
 export async function trackOrder(req, res) {
   const code = String(req.params.order_code || '').trim();
-  if (!/^(DI|TA)\d{8}-[A-Z0-9]{4}$/i.test(code)) return fail(res, 404, 'ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng');
+  if (!/^DI\d{8}-[A-Z0-9]{4}$/i.test(code)) return fail(res, 404, 'ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng');
   const { data: order, error } = await supabase.from('orders')
     .select('id, order_code, order_type, status, total_amount, created_at, dining_tables(table_name), order_items(product_name, variant_name, quantity, subtotal), order_events(new_status, created_at), payments(method, status)')
     .eq('order_code', code).maybeSingle();
