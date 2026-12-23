@@ -121,7 +121,15 @@ document.addEventListener('click', async event => {
       notify('Đã ẩn món khỏi thực đơn.');
       await loadMenu();
     }
-    if (removeVariant) removeVariant.closest('.variant-row').remove();
+    if (removeVariant) {
+      const row = removeVariant.closest('.variant-row');
+      if (row.dataset.id) {
+        row.querySelector('[name="variant_active"]').checked = false;
+        removeVariant.textContent = 'Ẩn size';
+      } else {
+        row.remove();
+      }
+    }
   } catch (error) { notify(error.message, true); }
 });
 $('#category-form').addEventListener('submit', async event => {
