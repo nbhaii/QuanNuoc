@@ -9,7 +9,7 @@ const cancelSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 export async function listOrders(req, res) {
   const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
   const limit = Math.max(1, Math.min(100, Number.parseInt(req.query.limit, 10) || 30));
-  let q = supabase.from('orders').select('id, order_code, order_type, table_id, status, total_amount, created_at, dining_tables(table_name), order_items(quantity), payments(method, status)', { count: 'exact' })
+  let q = supabase.from('orders').select('id, order_code, order_type, table_id, status, total_amount, created_at, dining_tables(table_name), order_items(quantity), payments(id, method, status, amount, paid_at, confirmed_by, created_at)', { count: 'exact' })
     .order('created_at', { ascending: false }).range((page - 1) * limit, page * limit - 1);
   if (statuses.includes(req.query.status) || req.query.status === 'cancelled') q = q.eq('status', req.query.status);
   if (req.query.table_id) q = q.eq('table_id', req.query.table_id);
