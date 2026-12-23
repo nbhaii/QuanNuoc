@@ -9,6 +9,13 @@ test('migration protects one active order per table in the database', async () =
   assert.match(sql, /for update/i);
   assert.match(sql, /DUPLICATE_OPEN_ORDERS_EXIST/);
 });
+test('cancellation migration updates payment state transactionally', async () => {
+  const sql = await readFile(new URL('../../database/migrations/20261223_payment_cancel_sync.sql', import.meta.url), 'utf8');
+  assert.match(sql, /add value if not exists 'cancelled'/i);
+  assert.match(sql, /status = case when status = 'paid' then 'refunded'/i);
+  assert.match(sql, /else 'cancelled'/i);
+  assert.match(sql, /CANCEL_REASON_REQUIRED/);
+});
 test('public tracking query explicitly selects only public order fields', async () => {
   const source = await readFile(new URL('../controllers/orderController.js', import.meta.url), 'utf8');
   assert.match(source, /\.select\('id, order_code, order_type, status, total_amount, created_at/);
