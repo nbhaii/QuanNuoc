@@ -12,6 +12,7 @@ test('table controller soft-hides only empty tables and rotates QR tokens', asyn
   const source = await readFile(new URL('../controllers/adminTableController.js', import.meta.url), 'utf8');
   assert.match(source, /parsed\.data\.is_active === false && current\.status !== 'empty'/);
   assert.match(source, /randomBytes\(16\)\.toString\('hex'\)/);
+  assert.match(source, /current\.status !== 'empty'/);
   assert.match(source, /table\.qr\.reset/);
   assert.match(source, /customerUrl\(table\.qr_token\)/);
   assert.doesNotMatch(source, /\.delete\(/);
