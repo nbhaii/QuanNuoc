@@ -30,3 +30,23 @@ Backend hiện mount health, Telegram admin và billing; thiếu các route khá
 - Không có quyền truy cập thông tin Supabase staging trong môi trường này; không thể xác nhận schema thực tế trên Supabase đang chạy.
 - Không chạy backend/tests/smoke.test.js vì test đó tạo đơn thật.
 - Không tự thêm bảng topping/đường/đá hoặc sửa giao diện ở giai đoạn này; cần migration riêng sau khi chốt catalog modifiers và luồng tem.
+
+
+## API được bổ sung trong nhánh phase 1
+| Method | Endpoint | Quyền | Mục đích |
+|---|---|---|---|
+| POST | /api/auth/login | Public + rate limit | Đăng nhập nhân viên |
+| GET | /api/auth/me | STAFF/OWNER | Hồ sơ phiên hiện tại |
+| POST | /api/auth/logout | STAFF/OWNER | Kết thúc phiên phía client |
+| GET | /api/categories | Public | Danh mục đang hoạt động |
+| GET | /api/products | Public | Thực đơn và variants, giữ payload dạng mảng cho frontend hiện tại |
+| GET | /api/tables/qr/:token | Public | Tra cứu bàn, không trả qr_token |
+| GET | /api/settings/public | Public | Chỉ trả whitelist thông tin quán/ngân hàng |
+| POST | /api/orders | Public + rate limit | Tạo đơn QR, gọi RPC tính giá |
+| GET | /api/orders/track/:order_code | Public + rate limit | Theo dõi đơn, trả allow-list |
+| GET | /api/admin/orders | STAFF/OWNER | Danh sách đơn |
+| GET | /api/admin/orders/:id | STAFF/OWNER | Chi tiết đơn |
+| PATCH | /api/admin/orders/:id/status | STAFF/OWNER | Chuyển trạng thái theo state machine DB |
+| POST | /api/admin/orders/:id/cancel | STAFF/OWNER | Hủy đơn có lý do, DB kiểm tra quyền OWNER ở trạng thái nhạy cảm |
+
+Các endpoint quản lý sản phẩm, bàn, nhân viên và cấu hình admin chưa nằm trong phần triển khai này; sẽ làm sau khi lõi tạo đơn và kiểm thử staging ổn định.
