@@ -24,7 +24,7 @@ jobs:
         run: find . -path './node_modules' -prune -o -type f -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Run offline policy tests
         working-directory: backend
-        run: node --test tests/order-policy.test.js tests/menu-schemas.test.js tests/payment-flow.test.js
+        run: node --test tests/order-policy.test.js tests/menu-schemas.test.js tests/payment-flow.test.js tests/order-management.test.js
 
       - name: Check admin frontend JavaScript syntax
         run: node --check frontend/admin/js/products.js && node --check frontend/admin/js/orders.js

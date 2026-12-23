@@ -11,7 +11,7 @@
 <body data-page="orders">
 <aside id="nav"></aside>
 <main class="stack orders-page">
-  <div class="row page-heading"><div><h1>Đơn hàng</h1><p class="muted">Theo dõi tiến độ và xác nhận thanh toán tại quầy.</p></div><button id="refresh-orders" class="ghost">Tải lại</button></div>
+  <div class="row page-heading"><div><h1>Đơn hàng</h1><p class="muted">Theo dõi đơn, tiến độ pha chế và thanh toán.</p></div><button id="refresh-orders" class="ghost">Tải lại</button></div>
   <p id="orders-notice" class="notice" role="status" aria-live="polite"></p>
   <div class="row tools order-filters">
     <input id="search-orders" type="search" placeholder="Tìm mã đơn hoặc tên bàn">
@@ -19,6 +19,12 @@
       <option value="">Mọi trạng thái đơn</option><option value="pending">Chờ xác nhận</option><option value="confirmed">Đã xác nhận</option>
       <option value="preparing">Đang pha chế</option><option value="ready">Sẵn sàng</option><option value="completed">Hoàn thành</option><option value="cancelled">Đã hủy</option>
     </select>
+    <select id="payment-filter" aria-label="Lọc trạng thái thanh toán">
+      <option value="">Mọi trạng thái thanh toán</option><option value="unpaid">Chưa thu tiền</option><option value="pending">Chờ đối chiếu</option>
+      <option value="paid">Đã thanh toán</option><option value="refunded">Đã hoàn tiền</option><option value="cancelled">Thanh toán đã hủy</option>
+    </select>
+    <label class="date-filter">Từ ngày<input id="date-from" type="date"></label>
+    <label class="date-filter">Đến ngày<input id="date-to" type="date"></label>
   </div>
   <div class="card scroll">
     <table><thead><tr><th>Mã đơn</th><th>Bàn</th><th>Trạng thái đơn</th><th>Tổng tiền</th><th>Thanh toán</th><th>Thao tác</th></tr></thead>
@@ -26,6 +32,14 @@
   </div>
   <div class="row pagination"><button id="prev-page" class="ghost">← Trước</button><span id="page-label" class="muted">Trang 1</span><button id="next-page" class="ghost">Sau →</button></div>
 </main>
+
+<dialog id="order-detail-dialog" class="editor-dialog order-detail-dialog">
+  <section class="card stack">
+    <div class="row section-heading"><h2 id="detail-title">Chi tiết đơn</h2><button id="close-detail" class="ghost">Đóng</button></div>
+    <div id="order-detail-content"><p class="muted">Đang tải...</p></div>
+  </section>
+</dialog>
+
 <script src="../shared/js/config.js"></script>
 <script src="../shared/js/admin-api.js"></script>
 <script src="js/nav.js"></script>

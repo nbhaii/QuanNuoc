@@ -26,7 +26,7 @@ test('payment method changes validate order ID and never accept client-controlle
 
 test('order list returns payment confirmation metadata to staff UI', async () => {
   const source = await readFile(new URL('../controllers/adminOrderController.js', import.meta.url), 'utf8');
-  assert.match(source, /payments\(id, method, status, amount, paid_at, confirmed_by, created_at\)/);
+  assert.match(source, /payments(?:!inner)?\(id,method,status,amount,paid_at,confirmed_by,created_at\)/);
 });
 
 test('staff order screen warns before confirming cash or bank transfer and renders payment status', async () => {
