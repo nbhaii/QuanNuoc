@@ -3,16 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Thực đơn</title>
+<title>Quản lý thực đơn</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap">
 <link rel="stylesheet" href="../shared/base.css">
 <link rel="stylesheet" href="css/admin.css">
 </head>
 <body data-page="products">
 <aside id="nav"></aside>
-<main class="stack"><h1>Thực đơn</h1>
-<div class="row tools"><button disabled>Thêm món</button><button class="ghost" disabled>Thêm danh mục</button></div><div class="card scroll"><table><thead><tr><th>Ảnh</th><th>Tên món</th><th>Danh mục</th><th>Giá</th><th>Còn món</th></tr></thead><tbody><tr><td class="empty" colspan="5">Chưa có món nào.</td></tr></tbody></table></div>
+<main class="stack menu-page">
+  <div class="row page-heading"><div><h1>Quản lý thực đơn</h1><p class="muted">Thêm món, quản lý danh mục và giá theo size.</p></div><button id="add-product">+ Thêm món</button></div>
+  <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+  <section class="card stack">
+    <div class="row section-heading"><h2>Danh mục</h2><button id="add-category" class="ghost">+ Thêm danh mục</button></div>
+    <div class="scroll"><table><thead><tr><th>Tên danh mục</th><th>Mô tả</th><th>Thứ tự</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="categories-body"><tr><td colspan="5" class="empty">Đang tải...</td></tr></tbody></table></div>
+  </section>
+
+  <section class="card stack">
+    <div class="row section-heading"><h2>Sản phẩm</h2><span id="product-count" class="muted"></span></div>
+    <div class="scroll"><table><thead><tr><th>Tên món</th><th>Danh mục</th><th>Size / Giá</th><th>Khả dụng</th><th>Hiển thị</th><th>Thao tác</th></tr></thead><tbody id="products-body"><tr><td colspan="6" class="empty">Đang tải...</td></tr></tbody></table></div>
+  </section>
 </main>
+
+<dialog id="category-dialog" class="editor-dialog">
+  <form id="category-form" class="card stack">
+    <h2 id="category-title">Thêm danh mục</h2>
+    <label>Tên danh mục<input name="name" maxlength="120" required></label>
+    <label>Mô tả<textarea name="description" rows="2" maxlength="500"></textarea></label>
+    <label>Thứ tự hiển thị<input name="sort_order" type="number" min="0" value="0"></label>
+    <div class="row end"><button type="button" class="ghost" data-close="category-dialog">Hủy</button><button type="submit">Lưu danh mục</button></div>
+  </form>
+</dialog>
+
+<dialog id="product-dialog" class="editor-dialog">
+  <form id="product-form" class="card stack">
+    <h2 id="product-title">Thêm món</h2>
+    <label>Tên món<input name="name" maxlength="120" required></label>
+    <label>Danh mục<select name="category_id"><option value="">-- Chưa phân loại --</option></select></label>
+    <label>Mô tả<textarea name="description" rows="2" maxlength="500"></textarea></label>
+    <label>Đường dẫn ảnh<input name="image_url" type="url" maxlength="2000" placeholder="https://..."></label>
+    <label>Thứ tự hiển thị<input name="sort_order" type="number" min="0" value="0"></label>
+    <label class="inline-check"><input name="is_available" type="checkbox" checked> Đang còn hàng</label>
+    <div class="stack">
+      <div class="row section-heading"><h2>Size và giá bán</h2><button type="button" id="add-variant" class="ghost">+ Thêm size</button></div>
+      <div id="variant-editor" class="variant-editor"></div>
+      <p class="muted small">Không xóa size đã dùng trong đơn hàng. Có thể bỏ chọn để ẩn size khỏi thực đơn.</p>
+    </div>
+    <div class="row end"><button type="button" class="ghost" data-close="product-dialog">Hủy</button><button type="submit">Lưu món</button></div>
+  </form>
+</dialog>
+
+<script src="../shared/js/config.js"></script>
+<script src="../shared/js/admin-api.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/products.js"></script>
 </body>
 </html>

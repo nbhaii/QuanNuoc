@@ -9,3 +9,29 @@ main{margin-left:200px;padding:24px}
 th,td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
 form.card{max-width:520px}.login{max-width:360px;margin:15vh auto}
 @media(max-width:760px){aside{position:static;width:auto;flex-direction:row;overflow-x:auto}main{margin:0;padding:16px}}
+
+
+/* Phase 2A — menu editor */
+.menu-page{max-width:1500px}
+.page-heading,.section-heading{justify-content:space-between;align-items:center}
+.page-heading{align-items:flex-start}
+.muted{color:var(--mute)}.small{font-size:.82rem}.block{display:block;margin-top:3px}
+.notice{min-height:1.4em;color:var(--brand);font-size:.9rem}
+.notice.error{color:var(--chili)}
+.status{display:inline-block;padding:3px 8px;border-radius:999px;font-size:.78rem;font-weight:600}
+.status.active{background:#e1f3e9;color:#17613b}.status.inactive{background:#f1e8e6;color:#8b3025}
+.actions{display:flex;gap:6px;align-items:center}
+.actions button,.variant-row button{padding:6px 10px;font-size:.82rem}
+.danger-text{color:var(--chili)!important}
+.variant-prices{min-width:160px;white-space:normal}
+.price-chip{display:inline-block;background:#eef3f0;border-radius:6px;padding:3px 7px;margin:2px;font-size:.8rem}
+.editor-dialog{border:0;border-radius:14px;padding:0;width:min(620px,calc(100% - 24px));max-height:90vh;margin:auto;box-shadow:0 20px 70px #0003}
+.editor-dialog::backdrop{background:#12251fcc}
+.editor-dialog form{border:0;max-height:90vh;overflow:auto;border-radius:14px}
+.editor-dialog h2{margin-bottom:2px}
+.editor-dialog .end{justify-content:flex-end}
+.inline-check{display:flex;align-items:center;gap:8px}
+.inline-check input{width:18px;height:18px}
+.variant-editor{display:grid;gap:8px}
+.variant-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:8px}
+@media(max-width:760px){.variant-row{grid-template-columns:1fr 1fr}.variant-row .inline-check{grid-column:1}.variant-row button{grid-column:2;justify-self:end}.page-heading{align-items:center}}
