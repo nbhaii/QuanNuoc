@@ -19,7 +19,8 @@ export async function products(_req, res) {
       is_available: p.is_available && variants.length > 0, variants,
       price_from: variants.length ? Math.min(...variants.map((v) => Number(v.price))) : null };
   }).filter((p) => p.variants.length > 0);
-  return ok(res, { items });
+  // The current customer UI expects the data payload to be an array.
+  return ok(res, items);
 }
 export async function tableByQr(req, res) {
   const token = req.params.token;
