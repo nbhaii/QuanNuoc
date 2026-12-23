@@ -10,9 +10,25 @@
 </head>
 <body data-page="orders">
 <aside id="nav"></aside>
-<main class="stack"><h1>Đơn hàng</h1>
-<div class="row tools"><input type="search" placeholder="Mã đơn, tên, SĐT"><input type="date"><select><option>Mọi trạng thái</option><option>pending</option><option>confirmed</option><option>preparing</option><option>ready</option><option>completed</option><option>cancelled</option></select></div><div class="card scroll"><table><thead><tr><th>Mã đơn</th><th>Loại</th><th>Bàn/khách</th><th>Trạng thái</th><th>Tổng tiền</th><th>Thời gian</th></tr></thead><tbody><tr><td class="empty" colspan="6">Chưa có đơn nào.</td></tr></tbody></table></div>
+<main class="stack orders-page">
+  <div class="row page-heading"><div><h1>Đơn hàng</h1><p class="muted">Theo dõi tiến độ và xác nhận thanh toán tại quầy.</p></div><button id="refresh-orders" class="ghost">Tải lại</button></div>
+  <p id="orders-notice" class="notice" role="status" aria-live="polite"></p>
+  <div class="row tools order-filters">
+    <input id="search-orders" type="search" placeholder="Tìm mã đơn hoặc tên bàn">
+    <select id="status-filter" aria-label="Lọc trạng thái đơn">
+      <option value="">Mọi trạng thái đơn</option><option value="pending">Chờ xác nhận</option><option value="confirmed">Đã xác nhận</option>
+      <option value="preparing">Đang pha chế</option><option value="ready">Sẵn sàng</option><option value="completed">Hoàn thành</option><option value="cancelled">Đã hủy</option>
+    </select>
+  </div>
+  <div class="card scroll">
+    <table><thead><tr><th>Mã đơn</th><th>Bàn</th><th>Trạng thái đơn</th><th>Tổng tiền</th><th>Thanh toán</th><th>Thao tác</th></tr></thead>
+    <tbody id="orders-body"><tr><td class="empty" colspan="6">Đang tải đơn hàng...</td></tr></tbody></table>
+  </div>
+  <div class="row pagination"><button id="prev-page" class="ghost">← Trước</button><span id="page-label" class="muted">Trang 1</span><button id="next-page" class="ghost">Sau →</button></div>
 </main>
+<script src="../shared/js/config.js"></script>
+<script src="../shared/js/admin-api.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/orders.js"></script>
 </body>
 </html>
