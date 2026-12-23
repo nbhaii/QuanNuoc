@@ -9,6 +9,7 @@ test('category schema trims names and rejects blank names', () => {
   assert.equal(categoryCreateSchema.safeParse({ name: '  Trà sữa  ' }).data.name, 'Trà sữa');
   assert.equal(categoryCreateSchema.safeParse({ name: '   ' }).success, false);
   assert.equal(categoryUpdateSchema.safeParse({}).success, false);
+  assert.equal(categoryUpdateSchema.safeParse({ is_active: false }).success, true);
 });
 
 test('product creation requires at least one valid positive-price variant', () => {
