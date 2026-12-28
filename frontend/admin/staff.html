@@ -3,16 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Nhân viên</title>
+<title>Quản lý nhân viên</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap">
 <link rel="stylesheet" href="../shared/base.css">
 <link rel="stylesheet" href="css/admin.css">
 </head>
 <body data-page="staff">
 <aside id="nav"></aside>
-<main class="stack"><h1>Nhân viên</h1>
-<div class="row tools"><button disabled>Thêm nhân viên</button></div><div class="card scroll"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Hoạt động</th></tr></thead><tbody><tr><td class="empty" colspan="4">Chưa có nhân viên.</td></tr></tbody></table></div>
+<main class="stack staff-page">
+  <div class="row page-heading"><div><h1>Quản lý nhân viên</h1><p class="muted">Chỉ chủ quán được tạo tài khoản, phân quyền và khóa/mở khóa nhân viên.</p></div><button id="add-staff">+ Thêm nhân viên</button></div>
+  <p id="staff-notice" class="notice" role="status" aria-live="polite"></p>
+  <div class="card scroll">
+    <table><thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <tbody id="staff-body"><tr><td class="empty" colspan="5">Đang tải...</td></tr></tbody>
+    </table>
+  </div>
 </main>
+<dialog id="staff-editor" class="editor-dialog">
+  <form id="staff-form" class="card stack">
+    <h2 id="staff-form-title">Tạo tài khoản nhân viên</h2>
+    <label>Họ và tên<input name="full_name" maxlength="120" required></label>
+    <label>Email đăng nhập<input name="email" type="email" maxlength="254" autocomplete="off" required></label>
+    <label>Mật khẩu tạm<input name="password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required>
+      <small class="muted">Ít nhất 8 ký tự. Gửi mật khẩu cho nhân viên qua kênh riêng.</small></label>
+    <label>Số điện thoại<input name="phone" type="tel" maxlength="30"></label>
+    <label>Vai trò<select id="staff-role"><option value="STAFF">Nhân viên</option><option value="OWNER">Chủ quán</option></select></label>
+    <label id="staff-active-wrap" class="inline-check"><input id="staff-active" type="checkbox"> Tài khoản đang hoạt động</label>
+    <p class="muted small">Tài khoản mới luôn được tạo với vai trò Nhân viên. Không thể tự khóa tài khoản đang đăng nhập hoặc khóa chủ quán hoạt động cuối cùng.</p>
+    <div class="row end"><button type="button" class="ghost" data-close="staff-editor">Hủy</button><button type="submit">Lưu</button></div>
+  </form>
+</dialog>
+<dialog id="reset-password-dialog" class="editor-dialog">
+  <form id="reset-password-form" class="card stack">
+    <h2 id="reset-password-title">Đặt lại mật khẩu</h2>
+    <label>Mật khẩu mới<input name="password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required></label>
+    <p class="muted small">Ít nhất 8 ký tự. Mật khẩu mới không được hiển thị lại sau khi lưu.</p>
+    <div class="row end"><button type="button" class="ghost" data-close="reset-password-dialog">Hủy</button><button type="submit">Đặt lại mật khẩu</button></div>
+  </form>
+</dialog>
+<script src="../shared/js/config.js"></script>
+<script src="../shared/js/admin-api.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/staff.js"></script>
 </body>
 </html>

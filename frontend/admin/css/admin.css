@@ -83,3 +83,14 @@ form.card{max-width:520px}.login{max-width:360px;margin:15vh auto}
   #qr-dialog[open]>section{box-shadow:none}
   #qr-dialog button,#qr-hint,#qr-link{display:none!important}
 }
+
+
+/* Phase 4 — staff administration */
+.staff-page{max-width:1400px}
+.staff-page .page-heading{justify-content:space-between;align-items:flex-start}
+.staff-page .actions{white-space:normal}
+.staff-page .actions button{padding:7px 10px}
+#staff-form label{display:grid;gap:6px}
+#staff-form .inline-check{display:flex;align-items:center;gap:8px}
+#staff-form .inline-check input{width:18px;height:18px}
+@media(max-width:760px){.staff-page .page-heading{align-items:center}}

@@ -10,7 +10,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "create-owner": "node scripts/create-owner.js",
-    "verify": "node scripts/verify-setup.js"
+    "verify": "node scripts/verify-setup.js",
+    "test": "node --test tests/order-policy.test.js tests/menu-schemas.test.js tests/payment-flow.test.js tests/order-management.test.js tests/table-management.test.js tests/staff-management.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -1,0 +1,35 @@
+name: TD83 CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - 'feat/td83-*'
+  push:
+    branches:
+      - 'feat/td83-*'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Check JavaScript syntax
+        run: |
+          find backend frontend -type f -name '*.js' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check
+      - name: Run offline backend tests
+        working-directory: backend
+        run: npm test
