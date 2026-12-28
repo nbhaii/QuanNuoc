@@ -33,6 +33,14 @@
     <div class="row end"><button type="button" class="ghost" data-close="staff-editor">Hủy</button><button type="submit">Lưu</button></div>
   </form>
 </dialog>
+<dialog id="reset-password-dialog" class="editor-dialog">
+  <form id="reset-password-form" class="card stack">
+    <h2 id="reset-password-title">Đặt lại mật khẩu</h2>
+    <label>Mật khẩu mới<input name="password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required></label>
+    <p class="muted small">Ít nhất 8 ký tự. Mật khẩu mới không được hiển thị lại sau khi lưu.</p>
+    <div class="row end"><button type="button" class="ghost" data-close="reset-password-dialog">Hủy</button><button type="submit">Đặt lại mật khẩu</button></div>
+  </form>
+</dialog>
 <script src="../shared/js/config.js"></script>
 <script src="../shared/js/admin-api.js"></script>
 <script src="js/nav.js"></script>
