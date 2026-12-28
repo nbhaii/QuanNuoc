@@ -45,5 +45,6 @@ test('staff page includes add, edit and lock controls with confirmation', async 
   assert.match(source, /\/api\/admin\/staff/);
   assert.match(source, /data-toggle-staff/);
   assert.match(source, /confirm\(/);
-  assert.match(source, /type="password"/);
+  const page = await readFile(new URL('../../frontend/admin/staff.html', import.meta.url), 'utf8');
+  assert.match(page, /name="password" type="password"/);
 });
