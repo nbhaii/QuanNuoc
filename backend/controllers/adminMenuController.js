@@ -30,18 +30,20 @@ async function audit(req, action, targetId, note) {
 }
 
 export async function getMenu(_req, res) {
-  const [{ data: categories, error: categoryError }, { data: products, error: productError }] = await Promise.all([
+  const [{ data: categories, error: categoryError }, { data: products, error: productError }, { data: toppings, error: toppingError }] = await Promise.all([
     supabase.from('categories').select('id,name,description,sort_order,is_active,created_at')
       .order('sort_order').order('name'),
-    supabase.from('products').select('id,category_id,name,description,image_url,is_available,is_active,sort_order,created_at,product_variants(id,name,price,is_active,sort_order)')
+    supabase.from('products').select('id,category_id,name,description,image_url,is_available,is_active,sort_order,created_at,product_variants(id,name,price,is_active,sort_order),product_toppings(topping_id,is_active)')
       .order('sort_order').order('name'),
+    supabase.from('toppings').select('id,name,price,is_active,sort_order').order('sort_order').order('name'),
   ]);
-  if (categoryError || productError) return dbError(res, categoryError || productError, 'Không tải được dữ liệu thực đơn');
+  if (categoryError || productError || toppingError) return dbError(res, categoryError || productError || toppingError, 'Không tải được dữ liệu thực đơn');
   const items = (products || []).map((product) => ({
     ...product,
     product_variants: [...(product.product_variants || [])].sort((a, b) => a.sort_order - b.sort_order),
+    assigned_topping_ids: (product.product_toppings || []).filter((x) => x.is_active).map((x) => x.topping_id),
   }));
-  return ok(res, { categories: categories || [], products: items });
+  return ok(res, { categories: categories || [], products: items, toppings: toppings || [] });
 }
 
 export async function createCategory(req, res) {
