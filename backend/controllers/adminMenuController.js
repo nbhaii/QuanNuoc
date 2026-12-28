@@ -33,7 +33,7 @@ export async function getMenu(_req, res) {
   const [{ data: categories, error: categoryError }, { data: products, error: productError }, { data: toppings, error: toppingError }] = await Promise.all([
     supabase.from('categories').select('id,name,description,sort_order,is_active,created_at')
       .order('sort_order').order('name'),
-    supabase.from('products').select('id,category_id,name,description,image_url,is_available,is_active,sort_order,created_at,product_variants(id,name,price,is_active,sort_order),product_toppings(topping_id,is_active)')
+    supabase.from('products').select('id,category_id,name,description,image_url,is_available,allow_sugar_level,allow_ice_level,is_active,sort_order,created_at,product_variants(id,name,price,is_active,sort_order),product_toppings(topping_id,is_active)')
       .order('sort_order').order('name'),
     supabase.from('toppings').select('id,name,price,is_active,sort_order').order('sort_order').order('name'),
   ]);
