@@ -119,11 +119,7 @@ document.addEventListener('click', async event => {
       const item = menu.categories.find(row => row.id === toggleCategory.dataset.categoryToggle);
       await api('PATCH', '/api/admin/menu/categories/' + item.id, { is_active: !item.is_active });
       notify('Đã cập nhật trạng thái danh mục.');
-      await $('#topping-form').addEventListener('submit', async event => {
-  event.preventDefault(); const form = event.currentTarget;
-  try { await api('POST', '/api/admin/menu/toppings', { name: form.elements.name.value.trim(), price: Number(form.elements.price.value) }); form.reset(); notify('Đã thêm topping.'); await loadMenu(); } catch (error) { notify(error.message, true); }
-});
-loadMenu();
+      await loadMenu();
     }
     if (editProduct) openProduct(menu.products.find(item => item.id === editProduct.dataset.productEdit));
     if (toggleTopping) { const item = menu.toppings.find(t => t.id === toggleTopping.dataset.toppingToggle); await api('PATCH', '/api/admin/menu/toppings/' + item.id, { is_active: !item.is_active }); notify('Đã cập nhật topping.'); await loadMenu(); }
@@ -214,4 +210,19 @@ $('#product-form').addEventListener('submit', async event => {
     await loadMenu();
   } catch (error) { notify(error.message + ' Nếu một size báo lỗi, hãy tải lại trang để kiểm tra dữ liệu đã lưu.', true); }
 });
+
+$('#topping-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  try {
+    await api('POST', '/api/admin/menu/toppings', {
+      name: form.elements.name.value.trim(),
+      price: Number(form.elements.price.value),
+    });
+    form.reset();
+    notify('Đã thêm topping.');
+    await loadMenu();
+  } catch (error) { notify(error.message, true); }
+});
+
 loadMenu();
