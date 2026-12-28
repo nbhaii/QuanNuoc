@@ -6,7 +6,16 @@ const cartKey = 'cart_' + sid;
 let cart = store.get(cartKey, []).map(l => ({ ...l, sugar_level: l.sugar_level || '100', ice_level: l.ice_level || '100', toppings: l.toppings || [] })), products = [], category = '', sending = false, pendingProduct = null;
 const chosen = {}; // product_id -> variant_id đang chọn
 
-const save = () => store.set(cartKey, cart);\nconst sugarLevels = ['0','25','50','75','100'];\nfunction customizationCost(line, product) { return (line.toppings || []).reduce((sum, item) => sum + Number(product?.toppings?.find(t => t.id === item.topping_id)?.price || item.unit_price || 0) * item.qty, 0); }\nfunction openCustomize(product) {\n  pendingProduct = product;\n  const host = $('#customize-options');\n  host.innerHTML = `${product.allow_sugar_level ? `<label>Đường<select name="sugar_level">${sugarLevels.map(v => `<option value="${v}" ${v === '100' ? 'selected' : ''}>${v}%</option>`).join('')}</select></label>` : ''}${product.allow_ice_level ? `<label>Đá<select name="ice_level">${sugarLevels.map(v => `<option value="${v}" ${v === '100' ? 'selected' : ''}>${v}%</option>`).join('')}</select></label>` : ''}${product.toppings?.length ? `<fieldset><legend>Topping (có thể chọn nhiều)</legend>${product.toppings.map(t => `<label class="custom-topping"><input type="checkbox" name="topping" value="${t.id}"> ${esc(t.name)} (+${money(t.price)})</label>`).join('')}</fieldset>` : '<p>Món này không có topping thêm.</p>'}`;\n  $('#customize-title').textContent = 'Tùy chỉnh ' + product.name;\n  $('#customize').showModal();\n}
+const save = () => store.set(cartKey, cart);
+const sugarLevels = ['0','25','50','75','100'];
+function customizationCost(line, product) { return (line.toppings || []).reduce((sum, item) => sum + Number(product?.toppings?.find(t => t.id === item.topping_id)?.price || item.unit_price || 0) * item.qty, 0); }
+function openCustomize(product) {
+  pendingProduct = product;
+  const host = $('#customize-options');
+  host.innerHTML = `${product.allow_sugar_level ? `<label>Đường<select name="sugar_level">${sugarLevels.map(v => `<option value="${v}" ${v === '100' ? 'selected' : ''}>${v}%</option>`).join('')}</select></label>` : ''}${product.allow_ice_level ? `<label>Đá<select name="ice_level">${sugarLevels.map(v => `<option value="${v}" ${v === '100' ? 'selected' : ''}>${v}%</option>`).join('')}</select></label>` : ''}${product.toppings?.length ? `<fieldset><legend>Topping (có thể chọn nhiều)</legend>${product.toppings.map(t => `<label class="custom-topping"><input type="checkbox" name="topping" value="${t.id}"> ${esc(t.name)} (+${money(t.price)})</label>`).join('')}</fieldset>` : '<p>Món này không có topping thêm.</p>'}`;
+  $('#customize-title').textContent = 'Tùy chỉnh ' + product.name;
+  $('#customize').showModal();
+}
 function findVariant(id) {
   for (const p of products) {
     const v = p.variants.find(x => x.id === id);
@@ -52,10 +61,7 @@ $('#menu').addEventListener('click', e => {
   const p = products.find(x => x.id === d.add);
   const id = p.variants.length === 1 ? p.variants[0].id : chosen[p.id];
   if (!id) return alert('Vui lòng chọn size trước.');
-  const line = cart.find(l => l.variant_id === id && !l.note);
-  if (line) line.quantity++;
-  else cart.push({ variant_id: id, name: p.name, size: p.variants.find(v => v.id === id).name, quantity: 1, note: '' });
-  save(); renderCart();
+  openCustomize(p);
 });
 $('#lines').addEventListener('click', e => {
   const d = e.target.dataset;
@@ -76,7 +82,17 @@ $('#cats').addEventListener('click', e => {
 });
 $('#search').addEventListener('input', renderMenu);
 $('#openCart').addEventListener('click', () => $('#cart').showModal());
-$('#closeCart').addEventListener('click', () => $('#cart').close());\n$('#customize-cancel').addEventListener('click', () => $('#customize').close());\n$('#customize-form').addEventListener('submit', e => {\n  e.preventDefault(); if (!pendingProduct) return;\n  const form = new FormData(e.currentTarget);\n  const toppings = [...e.currentTarget.querySelectorAll('input[name="topping"]:checked')].map(input => { const t = pendingProduct.toppings.find(x => x.id === input.value); return { topping_id: t.id, qty: 1, name: t.name, unit_price: Number(t.price) }; });\n  const variantId = pendingProduct.variants.length === 1 ? pendingProduct.variants[0].id : chosen[pendingProduct.id];\n  const variant = pendingProduct.variants.find(v => v.id === variantId);\n  const line = { variant_id: variantId, name: pendingProduct.name, size: variant.name, quantity: 1, note: '', sugar_level: form.get('sugar_level') || '100', ice_level: form.get('ice_level') || '100', toppings };\n  cart.push(line); save(); renderCart(); $('#customize').close(); pendingProduct = null;\n});
+$('#closeCart').addEventListener('click', () => $('#cart').close());
+$('#customize-cancel').addEventListener('click', () => $('#customize').close());
+$('#customize-form').addEventListener('submit', e => {
+  e.preventDefault(); if (!pendingProduct) return;
+  const form = new FormData(e.currentTarget);
+  const toppings = [...e.currentTarget.querySelectorAll('input[name="topping"]:checked')].map(input => { const t = pendingProduct.toppings.find(x => x.id === input.value); return { topping_id: t.id, qty: 1, name: t.name, unit_price: Number(t.price) }; });
+  const variantId = pendingProduct.variants.length === 1 ? pendingProduct.variants[0].id : chosen[pendingProduct.id];
+  const variant = pendingProduct.variants.find(v => v.id === variantId);
+  const line = { variant_id: variantId, name: pendingProduct.name, size: variant.name, quantity: 1, note: '', sugar_level: form.get('sugar_level') || '100', ice_level: form.get('ice_level') || '100', toppings };
+  cart.push(line); save(); renderCart(); $('#customize').close(); pendingProduct = null;
+});
 
 async function loadMenu() {
   const [cats, prods] = await Promise.all([api('/api/categories'), api('/api/products')]);
