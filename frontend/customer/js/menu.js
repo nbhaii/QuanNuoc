@@ -3,10 +3,19 @@ const token = new URLSearchParams(location.search).get('t');
 let sid = store.get('session_id');
 if (!sid) { sid = uuid(); store.set('session_id', sid); }
 const cartKey = 'cart_' + sid;
-let cart = store.get(cartKey, []), products = [], category = '', sending = false;
+let cart = store.get(cartKey, []).map(l => ({ ...l, sugar_level: l.sugar_level || '100', ice_level: l.ice_level || '100', toppings: l.toppings || [] })), products = [], category = '', sending = false, pendingProduct = null;
 const chosen = {}; // product_id -> variant_id đang chọn
 
 const save = () => store.set(cartKey, cart);
+const sugarLevels = ['0','25','50','75','100'];
+function customizationCost(line, product) { return (line.toppings || []).reduce((sum, item) => sum + Number(product?.toppings?.find(t => t.id === item.topping_id)?.price || item.unit_price || 0) * item.qty, 0); }
+function openCustomize(product) {
+  pendingProduct = product;
+  const host = $('#customize-options');
+  host.innerHTML = `${product.allow_sugar_level ? `<label>Đường<select name="sugar_level">${sugarLevels.map(v => `<option value="${v}" ${v === '100' ? 'selected' : ''}>${v}%</option>`).join('')}</select></label>` : ''}${product.allow_ice_level ? `<label>Đá<select name="ice_level">${sugarLevels.map(v => `<option value="${v}" ${v === '100' ? 'selected' : ''}>${v}%</option>`).join('')}</select></label>` : ''}${product.toppings?.length ? `<fieldset><legend>Topping (có thể chọn nhiều)</legend>${product.toppings.map(t => `<label class="custom-topping"><input type="checkbox" name="topping" value="${t.id}"> ${esc(t.name)} (+${money(t.price)})</label>`).join('')}</fieldset>` : '<p>Món này không có topping thêm.</p>'}`;
+  $('#customize-title').textContent = 'Tùy chỉnh ' + product.name;
+  $('#customize').showModal();
+}
 function findVariant(id) {
   for (const p of products) {
     const v = p.variants.find(x => x.id === id);
@@ -34,9 +43,9 @@ function renderCart() {
   let total = 0, count = 0;
   $('#lines').innerHTML = cart.map((l, i) => {
     const f = findVariant(l.variant_id);
-    if (f) { total += f.v.price * l.quantity; count += l.quantity; }
+    if (f) { total += (Number(f.v.price) + customizationCost(l, f.p)) * l.quantity; count += l.quantity; }
     return `<div class="line"><div><b>${esc(l.name)}</b> (${esc(l.size)})
-        <br>${f ? money(f.v.price) : '<span class="soldout">Không còn bán, hãy xóa món này</span>'}</div>
+        <br>${f ? money(Number(f.v.price) + customizationCost(l, f.p)) : '<span class="soldout">Không còn bán, hãy xóa món này</span>'}<small>${esc([`Đường ${l.sugar_level}%`, `Đá ${l.ice_level}%`, ...(l.toppings || []).map(t => t.name)].join(' · '))}</small></div>
       <div class="qty"><button data-qty="-1" data-i="${i}" aria-label="Bớt">−</button><span>${l.quantity}</span><button data-qty="1" data-i="${i}" aria-label="Thêm">+</button><button data-del="${i}">Xóa</button></div>
       <input data-note="${i}" value="${esc(l.note)}" maxlength="200" placeholder="Ghi chú, ví dụ: ít hành" aria-label="Ghi chú món"></div>`;
   }).join('') || '<p class="state">Giỏ hàng đang trống.</p>';
@@ -52,10 +61,7 @@ $('#menu').addEventListener('click', e => {
   const p = products.find(x => x.id === d.add);
   const id = p.variants.length === 1 ? p.variants[0].id : chosen[p.id];
   if (!id) return alert('Vui lòng chọn size trước.');
-  const line = cart.find(l => l.variant_id === id && !l.note);
-  if (line) line.quantity++;
-  else cart.push({ variant_id: id, name: p.name, size: p.variants.find(v => v.id === id).name, quantity: 1, note: '' });
-  save(); renderCart();
+  openCustomize(p);
 });
 $('#lines').addEventListener('click', e => {
   const d = e.target.dataset;
@@ -77,6 +83,16 @@ $('#cats').addEventListener('click', e => {
 $('#search').addEventListener('input', renderMenu);
 $('#openCart').addEventListener('click', () => $('#cart').showModal());
 $('#closeCart').addEventListener('click', () => $('#cart').close());
+$('#customize-cancel').addEventListener('click', () => $('#customize').close());
+$('#customize-form').addEventListener('submit', e => {
+  e.preventDefault(); if (!pendingProduct) return;
+  const form = new FormData(e.currentTarget);
+  const toppings = [...e.currentTarget.querySelectorAll('input[name="topping"]:checked')].map(input => { const t = pendingProduct.toppings.find(x => x.id === input.value); return { topping_id: t.id, qty: 1, name: t.name, unit_price: Number(t.price) }; });
+  const variantId = pendingProduct.variants.length === 1 ? pendingProduct.variants[0].id : chosen[pendingProduct.id];
+  const variant = pendingProduct.variants.find(v => v.id === variantId);
+  const line = { variant_id: variantId, name: pendingProduct.name, size: variant.name, quantity: 1, note: '', sugar_level: form.get('sugar_level') || '100', ice_level: form.get('ice_level') || '100', toppings };
+  cart.push(line); save(); renderCart(); $('#customize').close(); pendingProduct = null;
+});
 
 async function loadMenu() {
   const [cats, prods] = await Promise.all([api('/api/categories'), api('/api/products')]);
@@ -94,7 +110,7 @@ $('#orderForm').addEventListener('submit', async e => {
     order_type: takeaway ? 'takeaway' : 'dine_in',
     ...(takeaway ? { customer_name: f.get('name').trim(), customer_phone: f.get('phone').trim() } : { qr_token: token }),
     note: f.get('note').trim(), payment_method: f.get('payment'), session_id: sid,
-    items: cart.map(l => ({ variant_id: l.variant_id, quantity: l.quantity, note: l.note }))
+    items: cart.map(l => ({ variant_id: l.variant_id, quantity: l.quantity, note: l.note, sugar_level: l.sugar_level || '100', ice_level: l.ice_level || '100', toppings: (l.toppings || []).map(t => ({ topping_id: t.topping_id, qty: t.qty })) }))
   };
   if (takeaway && (!payload.customer_name || !/^0\d{9}$/.test(payload.customer_phone)))
     return err.textContent = 'Nhập họ tên và số điện thoại 10 số, bắt đầu bằng 0.';

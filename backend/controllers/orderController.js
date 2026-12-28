@@ -1,20 +1,12 @@
-import { z } from 'zod';
 import { supabaseAdmin as supabase } from '../config/supabase.js';
 import { notifyNewOrder } from '../services/telegramService.js';
 import { ok, fail } from '../utils/response.js';
+import { orderSchema } from '../validators/orderSchemas.js';
 
-const orderSchema = z.object({
-  order_type: z.literal('dine_in'),
-  qr_token: z.string().regex(/^[a-f0-9]{32}$/i),
-  client_request_id: z.string().min(8).max(100),
-  session_id: z.string().uuid().optional(),
-  payment_method: z.enum(['cash', 'bank_transfer']).default('cash'),
-  note: z.string().max(500).optional().default(''),
-  items: z.array(z.object({ variant_id: z.string().uuid(), quantity: z.number().int().min(1).max(99), note: z.string().max(200).optional().default('') })).min(1).max(50),
-});
 function mapOrderError(message = '') {
   if (message.includes('INVALID_QR_TOKEN')) return [404, 'TABLE_NOT_FOUND', 'Mã QR không hợp lệ hoặc bàn đã ngừng hoạt động'];
   if (message.includes('TABLE_HAS_OPEN_ORDER') || message.includes('uq_orders_one_open_per_table')) return [409, 'TABLE_HAS_OPEN_ORDER', 'Bàn đang có đơn chưa hoàn tất. Vui lòng chờ nhân viên xử lý đơn hiện tại.'];
+  if (['INVALID_SUGAR_LEVEL','INVALID_ICE_LEVEL','INVALID_TOPPINGS','INVALID_TOPPING_QUANTITY'].some((x) => message.includes(x))) return [400, 'INVALID_CUSTOMIZATION', 'Tùy chọn đường, đá hoặc topping không còn hợp lệ. Vui lòng tải lại thực đơn.'];
   if (message.includes('PRODUCT_UNAVAILABLE')) return [409, 'PRODUCT_UNAVAILABLE', 'Có món vừa hết hoặc đã thay đổi. Vui lòng tải lại thực đơn.'];
   if (['INVALID_ITEMS', 'INVALID_QUANTITY', 'INVALID_REQUEST_ID', 'INVALID_ORDER_TYPE'].some((x) => message.includes(x))) return [400, 'VALIDATION_ERROR', 'Thông tin đơn hàng không hợp lệ'];
   if (message.includes('NOTE_TOO_LONG')) return [400, 'VALIDATION_ERROR', 'Ghi chú quá dài'];
@@ -42,7 +34,7 @@ export async function trackOrder(req, res) {
   const code = String(req.params.order_code || '').trim();
   if (!/^DI\d{8}-[A-Z0-9]{4}$/i.test(code)) return fail(res, 404, 'ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng');
   const { data: order, error } = await supabase.from('orders')
-    .select('id, order_code, order_type, status, total_amount, created_at, dining_tables(table_name), order_items(product_name, variant_name, quantity, subtotal), order_events(new_status, created_at), payments(method, status)')
+    .select('id, order_code, order_type, status, total_amount, created_at, dining_tables(table_name), order_items(product_name, variant_name, quantity, subtotal, customizations), order_events(new_status, created_at), payments(method, status)')
     .eq('order_code', code).maybeSingle();
   if (error) return fail(res, 500, 'DB_ERROR', 'Không tải được trạng thái đơn');
   if (!order) return fail(res, 404, 'ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng');
@@ -51,7 +43,7 @@ export async function trackOrder(req, res) {
     order_code: order.order_code, order_type: order.order_type, table_name: order.dining_tables?.table_name || null,
     status: order.status, total_amount: order.total_amount, created_at: order.created_at,
     payment: { method: payment.method, status: payment.status },
-    items: (order.order_items || []).map((i) => ({ product_name: i.product_name, variant_name: i.variant_name, quantity: i.quantity, subtotal: i.subtotal })),
+    items: (order.order_items || []).map((i) => ({ product_name: i.product_name, variant_name: i.variant_name, quantity: i.quantity, subtotal: i.subtotal, customizations: i.customizations || {} })),
     events: (order.order_events || []).sort((a, b) => new Date(a.created_at) - new Date(b.created_at)),
   });
 }

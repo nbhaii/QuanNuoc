@@ -106,10 +106,10 @@ function renderOrderDetail() {
   const order = currentDetail;
   if (!order) return;
   $('#detail-title').textContent = 'Đơn ' + order.order_code;
-  const items = (order.order_items || []).map(item => `
+  const items = (order.order_items || []).map(item => { const c = item.customizations || {}; const toppings = (c.toppings || []).map(t => `${escapeHtml(t.name)}${t.quantity > 1 ? ' × ' + t.quantity : ''}`).join(', '); const custom = [c.sugar_level != null ? `Đường ${escapeHtml(c.sugar_level)}%` : '', c.ice_level != null ? `Đá ${escapeHtml(c.ice_level)}%` : '', toppings].filter(Boolean).join(' · '); return `
     <tr><td>${escapeHtml(item.product_name)}<small class="muted block">${escapeHtml(item.variant_name || '')}</small>
-      ${item.note ? `<small class="muted block">Ghi chú: ${escapeHtml(item.note)}</small>` : ''}</td>
-      <td>${item.quantity}</td><td>${money(item.unit_price)}</td><td>${money(item.subtotal)}</td></tr>`).join('');
+      ${custom ? `<small class="muted block">${custom}</small>` : ''}${item.note ? `<small class="muted block">Ghi chú: ${escapeHtml(item.note)}</small>` : ''}</td>
+      <td>${item.quantity}</td><td>${money(Number(item.unit_price) + Number(item.customization_total || 0))}</td><td>${money(item.subtotal)}</td></tr>`; }).join('');
   const events = (order.order_events || []).map(event => `
     <li><strong>${escapeHtml(orderLabels[event.new_status] || event.new_status)}</strong>
       <small class="muted block">${escapeHtml(dateTime(event.created_at))}${event.note ? ' · ' + escapeHtml(event.note) : ''}</small></li>`).join('');

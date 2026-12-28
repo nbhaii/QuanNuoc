@@ -13,12 +13,18 @@ const PAY_STATUS = {
 
 function buildReceiptHtml(o, info = {}, copy = 1) {
   const pay = o.payments?.[0];
-  const rows = (o.order_items || []).map((i) => `
+  const rows = (o.order_items || []).map((i) => {
+    const c = i.customizations || {};
+    const toppings = (c.toppings || []).map(t => `${esc(t.name)}${t.quantity > 1 ? ' x ' + t.quantity : ''}`).join(', ');
+    const custom = [c.sugar_level != null ? `Đường ${esc(c.sugar_level)}%` : '', c.ice_level != null ? `Đá ${esc(c.ice_level)}%` : '', toppings].filter(Boolean).join(' · ');
+    return `
     <div class="item">
       <div>${esc(i.product_name)} (${esc(i.variant_name)})</div>
-      <div class="row"><span>${i.quantity} x ${money(i.unit_price)}</span><span>${money(i.subtotal)}</span></div>
+      <div class="row"><span>${i.quantity} x ${money(Number(i.unit_price) + Number(i.customization_total || 0))}</span><span>${money(i.subtotal)}</span></div>
+      ${custom ? `<div class="note">${custom}</div>` : ''}
       ${i.note ? `<div class="note">* ${esc(i.note)}</div>` : ''}
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   const where = o.order_type === 'dine_in'
     ? `Bàn: ${esc(o.dining_tables?.table_name)}`

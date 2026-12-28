@@ -30,18 +30,20 @@ async function audit(req, action, targetId, note) {
 }
 
 export async function getMenu(_req, res) {
-  const [{ data: categories, error: categoryError }, { data: products, error: productError }] = await Promise.all([
+  const [{ data: categories, error: categoryError }, { data: products, error: productError }, { data: toppings, error: toppingError }] = await Promise.all([
     supabase.from('categories').select('id,name,description,sort_order,is_active,created_at')
       .order('sort_order').order('name'),
-    supabase.from('products').select('id,category_id,name,description,image_url,is_available,is_active,sort_order,created_at,product_variants(id,name,price,is_active,sort_order)')
+    supabase.from('products').select('id,category_id,name,description,image_url,is_available,allow_sugar_level,allow_ice_level,is_active,sort_order,created_at,product_variants(id,name,price,is_active,sort_order),product_toppings(topping_id,is_active)')
       .order('sort_order').order('name'),
+    supabase.from('toppings').select('id,name,price,is_active,sort_order').order('sort_order').order('name'),
   ]);
-  if (categoryError || productError) return dbError(res, categoryError || productError, 'Không tải được dữ liệu thực đơn');
+  if (categoryError || productError || toppingError) return dbError(res, categoryError || productError || toppingError, 'Không tải được dữ liệu thực đơn');
   const items = (products || []).map((product) => ({
     ...product,
     product_variants: [...(product.product_variants || [])].sort((a, b) => a.sort_order - b.sort_order),
+    assigned_topping_ids: (product.product_toppings || []).filter((x) => x.is_active).map((x) => x.topping_id),
   }));
-  return ok(res, { categories: categories || [], products: items });
+  return ok(res, { categories: categories || [], products: items, toppings: toppings || [] });
 }
 
 export async function createCategory(req, res) {
@@ -147,4 +149,80 @@ export async function hideProduct(req, res) {
   if (!data) return fail(res, 404, 'NOT_FOUND', 'Không tìm thấy món');
   await audit(req, 'menu.product.hide', data.id, data.name);
   return ok(res, data, 'Đã ẩn món khỏi thực đơn');
+}
+
+
+// Phase 2D — topping catalog and per-product assignment (OWNER-only routes).
+export async function createTopping(req, res) {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const price = req.body?.price;
+  const sort_order = req.body?.sort_order ?? 0;
+  if (!name || name.length > 80 || !Number.isSafeInteger(price) || price < 0 ||
+      !Number.isInteger(sort_order) || sort_order < 0 || sort_order > 100000) {
+    return fail(res, 400, 'VALIDATION_ERROR', 'Tên topping, giá và thứ tự chưa hợp lệ');
+  }
+  const { data, error } = await supabase.from('toppings')
+    .insert({ name, price, sort_order }).select('id,name,price,is_active,sort_order').single();
+  if (error) return dbError(res, error, 'Không thêm được topping');
+  await audit(req, 'menu.topping.create', data.id, data.name);
+  return ok(res, data, 'Đã thêm topping', 201);
+}
+
+export async function updateTopping(req, res) {
+  if (!UUID.test(req.params.toppingId)) return fail(res, 400, 'INVALID_ID', 'ID topping không hợp lệ');
+  const body = req.body || {}, update = {};
+  if (Object.hasOwn(body, 'name')) {
+    if (typeof body.name !== 'string' || !body.name.trim() || body.name.trim().length > 80)
+      return fail(res, 400, 'VALIDATION_ERROR', 'Tên topping không hợp lệ');
+    update.name = body.name.trim();
+  }
+  if (Object.hasOwn(body, 'price')) {
+    if (!Number.isSafeInteger(body.price) || body.price < 0)
+      return fail(res, 400, 'VALIDATION_ERROR', 'Giá topping phải là số nguyên không âm');
+    update.price = body.price;
+  }
+  if (Object.hasOwn(body, 'is_active')) {
+    if (typeof body.is_active !== 'boolean') return fail(res, 400, 'VALIDATION_ERROR', 'Trạng thái không hợp lệ');
+    update.is_active = body.is_active;
+  }
+  if (Object.hasOwn(body, 'sort_order')) {
+    if (!Number.isInteger(body.sort_order) || body.sort_order < 0 || body.sort_order > 100000)
+      return fail(res, 400, 'VALIDATION_ERROR', 'Thứ tự không hợp lệ');
+    update.sort_order = body.sort_order;
+  }
+  if (!Object.keys(update).length) return fail(res, 400, 'VALIDATION_ERROR', 'Không có trường cần cập nhật');
+  const { data, error } = await supabase.from('toppings').update(update)
+    .eq('id', req.params.toppingId).select('id,name,price,is_active,sort_order').maybeSingle();
+  if (error) return dbError(res, error, 'Không cập nhật được topping');
+  if (!data) return fail(res, 404, 'NOT_FOUND', 'Không tìm thấy topping');
+  await audit(req, 'menu.topping.update', data.id, data.name);
+  return ok(res, data, 'Đã cập nhật topping');
+}
+
+export async function assignTopping(req, res) {
+  const { productId, toppingId } = req.params;
+  if (!UUID.test(productId) || !UUID.test(toppingId))
+    return fail(res, 400, 'INVALID_ID', 'ID món hoặc topping không hợp lệ');
+  const { data: product, error: productError } = await supabase.from('products').select('id').eq('id', productId).maybeSingle();
+  if (productError) return dbError(res, productError);
+  if (!product) return fail(res, 404, 'NOT_FOUND', 'Không tìm thấy món');
+  const { data: topping, error: toppingError } = await supabase.from('toppings').select('id,is_active').eq('id', toppingId).maybeSingle();
+  if (toppingError) return dbError(res, toppingError);
+  if (!topping?.is_active) return fail(res, 400, 'TOPPING_INACTIVE', 'Topping không tồn tại hoặc đang ẩn');
+  const { error } = await supabase.from('product_toppings')
+    .upsert({ product_id: productId, topping_id: toppingId, is_active: true }, { onConflict: 'product_id,topping_id' });
+  if (error) return dbError(res, error, 'Không gán được topping cho món');
+  await audit(req, 'menu.product.topping.assign', productId, toppingId);
+  return ok(res, { product_id: productId, topping_id: toppingId }, 'Đã gán topping');
+}
+
+export async function unassignTopping(req, res) {
+  const { productId, toppingId } = req.params;
+  if (!UUID.test(productId) || !UUID.test(toppingId))
+    return fail(res, 400, 'INVALID_ID', 'ID món hoặc topping không hợp lệ');
+  const { error } = await supabase.from('product_toppings').update({ is_active: false })
+    .eq('product_id', productId).eq('topping_id', toppingId);
+  if (error) return dbError(res, error, 'Không bỏ gán được topping');
+  await audit(req, 'menu.product.topping.unassign', productId, toppingId);
+  return ok(res, { product_id: productId, topping_id: toppingId }, 'Đã bỏ topping khỏi món');
 }

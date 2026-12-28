@@ -9,7 +9,7 @@ export const receipt = async (req, res) => {
   const { data: o } = await supabase
     .from('orders')
     .select(`*, dining_tables(table_name),
-             order_items(product_name, variant_name, quantity, unit_price, subtotal, note),
+             order_items(product_name, variant_name, quantity, unit_price, customization_total, subtotal, note, customizations),
              payments(method, status)`)
     .eq('id', req.params.id).single();
   if (!o) return fail(res, 404, 'ORDER_NOT_FOUND', 'Không tìm thấy đơn');
