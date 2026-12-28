@@ -53,7 +53,9 @@ function openEditor(person = null) {
   $('#staff-active-wrap').hidden = !person || person.id === window.CURRENT_USER_ID;
   $('#staff-editor').showModal();
 }
+
 $('#add-staff').addEventListener('click', () => openEditor());
+
 $('#staff-form').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -76,7 +78,11 @@ $('#staff-form').addEventListener('submit', async event => {
     }
     $('#staff-editor').close();
     notify(form.dataset.id ? 'Đã cập nhật nhân viên.' : 'Đã tạo tài khoản. Hãy gửi mật khẩu tạm cho nhân viên qua kênh riêng.');
-    await $('#reset-password-form').addEventListener('submit', async event => {
+    await loadStaff();
+  } catch (error) { notify(error.message, true); }
+});
+
+$('#reset-password-form').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
   try {
@@ -88,15 +94,15 @@ $('#staff-form').addEventListener('submit', async event => {
     notify('Đã đặt lại mật khẩu. Hãy gửi mật khẩu mới qua kênh riêng.');
   } catch (error) { notify(error.message, true); }
 });
-loadStaff();
-  } catch (error) { notify(error.message, true); }
-});
+
 document.addEventListener('click', async event => {
   const close = event.target.closest('[data-close]');
   if (close) { $('#' + close.dataset.close).close(); return; }
+
   const edit = event.target.closest('[data-edit-staff]');
   const toggle = event.target.closest('[data-toggle-staff]');
   const resetPassword = event.target.closest('[data-reset-staff-password]');
+
   if (resetPassword) {
     const person = staff.find(item => item.id === resetPassword.dataset.resetStaffPassword);
     if (person && person.id !== window.CURRENT_USER_ID) {
@@ -122,4 +128,5 @@ document.addEventListener('click', async event => {
     } catch (error) { notify(error.message, true); }
   }
 });
+
 loadStaff();
