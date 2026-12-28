@@ -3,6 +3,7 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));
 let staff = [];
+window.CURRENT_USER_ID = null;
 
 function notify(message, error = false) {
   const el = $('#staff-notice');
@@ -24,6 +25,8 @@ function renderStaff() {
 }
 async function loadStaff() {
   try {
+    const me = await api('GET', '/api/auth/me');
+    window.CURRENT_USER_ID = me.id;
     staff = await api('GET', '/api/admin/staff');
     renderStaff();
     notify('Đã tải danh sách tài khoản.');
@@ -60,7 +63,7 @@ $('#staff-form').addEventListener('submit', async event => {
   try {
     if (form.dataset.id) {
       body.role = $('#staff-role').value;
-      if (form.elements.id) body.is_active = $('#staff-active').checked;
+      body.is_active = $('#staff-active').checked;
       await api('PATCH', '/api/admin/staff/' + form.dataset.id, body);
     } else {
       body.email = form.elements.email.value.trim();
