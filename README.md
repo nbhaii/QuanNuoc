@@ -168,7 +168,7 @@ restaurant-ordering/
 
 - Mở **Admin > Nhân viên** bằng tài khoản OWNER.
 - Tạo tài khoản mới bằng email và mật khẩu tạm (tối thiểu 8 ký tự); tài khoản mới luôn có vai trò STAFF.
-- Có thể sửa họ tên/số điện thoại, đổi vai trò OWNER/STAFF, khóa hoặc mở khóa tài khoản.
+- Có thể sửa họ tên/số điện thoại, đổi vai trò OWNER/STAFF, khóa/mở khóa và đặt lại mật khẩu cho nhân viên.
 - Tài khoản bị khóa không thể đăng nhập hoặc gọi API admin; không xóa tài khoản để giữ lịch sử đơn và nhật ký.
 - Không thể tự khóa/tự hạ quyền tài khoản đang đăng nhập hoặc khóa chủ quán hoạt động cuối cùng.
 - Mật khẩu tạm chỉ được gửi qua kết nối API và không lưu vào hồ sơ; chủ quán cần chuyển cho nhân viên qua kênh riêng.
