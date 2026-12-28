@@ -104,3 +104,29 @@ export async function updateStaff(req, res) {
     Object.keys(changes).sort().join(', ') + ': ' + data.full_name);
   return ok(res, data, 'Đã cập nhật nhân viên');
 }
+
+const passwordSchema = z.object({ password: z.string().min(8).max(200) }).strict();
+
+export async function resetStaffPassword(req, res) {
+  if (!UUID.test(req.params.id)) return fail(res, 400, 'INVALID_STAFF_ID', 'ID nhân viên không hợp lệ');
+  if (req.user.id === req.params.id) {
+    return fail(res, 409, 'SELF_PASSWORD_RESET', 'Không thể đặt lại mật khẩu của chính tài khoản đang đăng nhập tại đây');
+  }
+  const parsed = passwordSchema.safeParse(req.body);
+  if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', 'Mật khẩu mới phải có ít nhất 8 ký tự');
+
+  const { data: profile, error: profileError } = await supabase.from('profiles')
+    .select('id,full_name').eq('id', req.params.id).maybeSingle();
+  if (profileError) return dbError(res, profileError, 'Không kiểm tra được nhân viên');
+  if (!profile) return fail(res, 404, 'STAFF_NOT_FOUND', 'Không tìm thấy nhân viên');
+
+  const { error } = await supabase.auth.admin.updateUserById(req.params.id, {
+    password: parsed.data.password,
+  });
+  if (error) {
+    console.error('Staff password reset failed:', error.message);
+    return fail(res, 400, 'PASSWORD_RESET_FAILED', 'Không đặt lại được mật khẩu cho tài khoản này');
+  }
+  await audit(req, 'staff.password.reset', profile.id, profile.full_name);
+  return ok(res, { id: profile.id }, 'Đã đặt lại mật khẩu. Hãy gửi mật khẩu mới qua kênh riêng.');
+}
