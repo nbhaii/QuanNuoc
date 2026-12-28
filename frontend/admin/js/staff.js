@@ -20,6 +20,7 @@ function renderStaff() {
       <td class="actions">
         <button class="ghost" data-edit-staff="${person.id}">Sửa</button>
         <button class="ghost" data-toggle-staff="${person.id}" ${person.id === window.CURRENT_USER_ID ? 'disabled title="Không thể tự khóa tài khoản"' : ''}>${person.is_active ? 'Khóa' : 'Mở khóa'}</button>
+        <button class="ghost" data-reset-staff-password="${person.id}" ${person.id === window.CURRENT_USER_ID ? 'disabled title="Dùng chức năng đổi mật khẩu cá nhân"' : ''}>Đặt lại MK</button>
       </td>
     </tr>`).join('') : '<tr><td colspan="5" class="empty">Chưa có nhân viên.</td></tr>';
 }
@@ -75,7 +76,19 @@ $('#staff-form').addEventListener('submit', async event => {
     }
     $('#staff-editor').close();
     notify(form.dataset.id ? 'Đã cập nhật nhân viên.' : 'Đã tạo tài khoản. Hãy gửi mật khẩu tạm cho nhân viên qua kênh riêng.');
-    await loadStaff();
+    await $('#reset-password-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  try {
+    await api('POST', '/api/admin/staff/' + form.dataset.id + '/reset-password', {
+      password: form.elements.password.value,
+    });
+    $('#reset-password-dialog').close();
+    form.reset();
+    notify('Đã đặt lại mật khẩu. Hãy gửi mật khẩu mới qua kênh riêng.');
+  } catch (error) { notify(error.message, true); }
+});
+loadStaff();
   } catch (error) { notify(error.message, true); }
 });
 document.addEventListener('click', async event => {
@@ -83,6 +96,16 @@ document.addEventListener('click', async event => {
   if (close) { $('#' + close.dataset.close).close(); return; }
   const edit = event.target.closest('[data-edit-staff]');
   const toggle = event.target.closest('[data-toggle-staff]');
+  const resetPassword = event.target.closest('[data-reset-staff-password]');
+  if (resetPassword) {
+    const person = staff.find(item => item.id === resetPassword.dataset.resetStaffPassword);
+    if (person && person.id !== window.CURRENT_USER_ID) {
+      $('#reset-password-form').dataset.id = person.id;
+      $('#reset-password-title').textContent = 'Đặt lại mật khẩu — ' + person.full_name;
+      $('#reset-password-form').reset();
+      $('#reset-password-dialog').showModal();
+    }
+  }
   if (edit) {
     const person = staff.find(item => item.id === edit.dataset.editStaff);
     if (person) openEditor(person);
