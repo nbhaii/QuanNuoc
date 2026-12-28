@@ -9,6 +9,7 @@ import orderRoutes from './routes/orderRoutes.js';
 import adminOrderRoutes from './routes/adminOrderRoutes.js';
 import adminMenuRoutes from './routes/adminMenuRoutes.js';
 import adminTableRoutes from './routes/adminTableRoutes.js';
+import adminStaffRoutes from './routes/adminStaffRoutes.js';
 import telegramRoutes from './routes/telegramRoutes.js';
 import billingRoutes from './routes/billingRoutes.js';
 import { start as startTelegramRetry } from './cron/telegramRetry.js';
@@ -27,6 +28,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/admin/orders', adminOrderRoutes);
 app.use('/api/admin/menu', adminMenuRoutes);
 app.use('/api/admin/tables', adminTableRoutes);
+app.use('/api/admin/staff', adminStaffRoutes);
 app.use('/api/admin/telegram', telegramRoutes);
 app.use('/api/admin', billingRoutes);
 
