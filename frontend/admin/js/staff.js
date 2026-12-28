@@ -62,8 +62,11 @@ $('#staff-form').addEventListener('submit', async event => {
   };
   try {
     if (form.dataset.id) {
-      body.role = $('#staff-role').value;
-      body.is_active = $('#staff-active').checked;
+      const isSelf = form.dataset.id === window.CURRENT_USER_ID;
+      if (!isSelf) {
+        body.role = $('#staff-role').value;
+        body.is_active = $('#staff-active').checked;
+      }
       await api('PATCH', '/api/admin/staff/' + form.dataset.id, body);
     } else {
       body.email = form.elements.email.value.trim();
