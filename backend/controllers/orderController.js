@@ -15,7 +15,8 @@ const orderSchema = z.object({
 function mapOrderError(message = '') {
   if (message.includes('INVALID_QR_TOKEN')) return [404, 'TABLE_NOT_FOUND', 'Mã QR không hợp lệ hoặc bàn đã ngừng hoạt động'];
   if (message.includes('TABLE_HAS_OPEN_ORDER') || message.includes('uq_orders_one_open_per_table')) return [409, 'TABLE_HAS_OPEN_ORDER', 'Bàn đang có đơn chưa hoàn tất. Vui lòng chờ nhân viên xử lý đơn hiện tại.'];
-  if (['INVALID_SUGAR_LEVEL','INVALID_ICE_LEVEL','INVALID_TOPPINGS','INVALID_TOPPING_QUANTITY'].some((x) => message.includes(x))) return [400, 'INVALID_CUSTOMIZATION', 'Tùy chọn đường, đá hoặc topping không còn hợp lệ. Vui lòng tải lại thực đơn.'];\n  if (message.includes('PRODUCT_UNAVAILABLE')) return [409, 'PRODUCT_UNAVAILABLE', 'Có món vừa hết hoặc đã thay đổi. Vui lòng tải lại thực đơn.'];
+  if (['INVALID_SUGAR_LEVEL','INVALID_ICE_LEVEL','INVALID_TOPPINGS','INVALID_TOPPING_QUANTITY'].some((x) => message.includes(x))) return [400, 'INVALID_CUSTOMIZATION', 'Tùy chọn đường, đá hoặc topping không còn hợp lệ. Vui lòng tải lại thực đơn.'];
+  if (message.includes('PRODUCT_UNAVAILABLE')) return [409, 'PRODUCT_UNAVAILABLE', 'Có món vừa hết hoặc đã thay đổi. Vui lòng tải lại thực đơn.'];
   if (['INVALID_ITEMS', 'INVALID_QUANTITY', 'INVALID_REQUEST_ID', 'INVALID_ORDER_TYPE'].some((x) => message.includes(x))) return [400, 'VALIDATION_ERROR', 'Thông tin đơn hàng không hợp lệ'];
   if (message.includes('NOTE_TOO_LONG')) return [400, 'VALIDATION_ERROR', 'Ghi chú quá dài'];
   return [500, 'ORDER_CREATE_FAILED', 'Không thể tạo đơn lúc này. Vui lòng thử lại.'];
