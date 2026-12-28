@@ -187,7 +187,8 @@ $('#product-form').addEventListener('submit', async event => {
   try {
     const selectedToppings = [...$('#product-topping-options').querySelectorAll('input:checked')].map(input => input.value);
     if (!form.dataset.id) {
-      await api('POST', '/api/admin/menu/products', { ...body, variants: variants.filter(v => v.is_active).map(({ name, price }) => ({ name, price })) });
+      const created = await api('POST', '/api/admin/menu/products', { ...body, variants: variants.filter(v => v.is_active).map(({ name, price }) => ({ name, price })) });
+      for (const toppingId of selectedToppings) await api('PUT', '/api/admin/menu/products/' + created.id + '/toppings/' + toppingId);
     } else {
       await api('PATCH', '/api/admin/menu/products/' + form.dataset.id, body);
       const existing = menu.products.find(p => p.id === form.dataset.id)?.assigned_topping_ids || [];
