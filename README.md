@@ -164,5 +164,15 @@ restaurant-ordering/
 └── README.md
 ```
 
-## 9. Ngoài phạm vi hiện tại
+## 9. Quản lý nhân viên (Phase 4)
+
+- Mở **Admin > Nhân viên** bằng tài khoản OWNER.
+- Tạo tài khoản mới bằng email và mật khẩu tạm (tối thiểu 8 ký tự); tài khoản mới luôn có vai trò STAFF.
+- Có thể sửa họ tên/số điện thoại, đổi vai trò OWNER/STAFF, khóa hoặc mở khóa tài khoản.
+- Tài khoản bị khóa không thể đăng nhập hoặc gọi API admin; không xóa tài khoản để giữ lịch sử đơn và nhật ký.
+- Không thể tự khóa/tự hạ quyền tài khoản đang đăng nhập hoặc khóa chủ quán hoạt động cuối cùng.
+- Mật khẩu tạm chỉ được gửi qua kết nối API và không lưu vào hồ sơ; chủ quán cần chuyển cho nhân viên qua kênh riêng.
+- Phase này chưa chạy tích hợp Supabase staging; cần kiểm tra tạo user, đồng bộ hồ sơ và quyền OWNER trước khi vận hành thật.
+
+## 10. Ngoài phạm vi hiện tại
 Topping, nhiều chi nhánh, tự động đối soát chuyển khoản, quy trình trả hàng sau khi đơn `completed`.
