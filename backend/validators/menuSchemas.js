@@ -25,6 +25,8 @@ export const productCreateSchema = z.object({
   description,
   image_url: z.string().trim().max(2000).nullable().optional(),
   is_available: z.boolean().optional(),
+  allow_sugar_level: z.boolean().optional(),
+  allow_ice_level: z.boolean().optional(),
   sort_order: sortOrder,
   variants: z.array(variantSchema).min(1).max(10),
 }).strict().refine((value) => {
@@ -38,6 +40,8 @@ export const productUpdateSchema = z.object({
   description,
   image_url: z.string().trim().max(2000).nullable().optional(),
   is_available: z.boolean().optional(),
+  allow_sugar_level: z.boolean().optional(),
+  allow_ice_level: z.boolean().optional(),
   is_active: z.boolean().optional(),
   sort_order: sortOrder,
 }).partial().strict().refine((value) => Object.keys(value).length > 0, 'EMPTY_UPDATE');
