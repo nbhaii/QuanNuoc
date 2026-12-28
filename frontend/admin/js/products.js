@@ -3,7 +3,7 @@ const money = value => new Intl.NumberFormat('vi-VN').format(Number(value || 0))
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));
-let menu = { categories: [], products: [] };
+let menu = { categories: [], products: [], toppings: [] };
 
 function notify(message, isError = false) {
   const el = $('#notice');
@@ -21,6 +21,12 @@ function renderCategories() {
       <td class="actions"><button class="ghost" data-category-edit="${item.id}">Sửa</button>
       <button class="ghost" data-category-toggle="${item.id}">${item.is_active ? 'Ẩn' : 'Hiện'}</button></td>
     </tr>`).join('') : '<tr><td colspan="5" class="empty">Chưa có danh mục.</td></tr>';
+}
+function renderToppings() {
+  $('#toppings-body').innerHTML = menu.toppings.length ? menu.toppings.map(t => `<tr><td>${escapeHtml(t.name)}</td><td>${money(t.price)}</td><td>${t.is_active ? 'Đang dùng' : 'Đã ẩn'}</td><td><button class="ghost" data-topping-toggle="${t.id}">${t.is_active ? 'Ẩn' : 'Hiện'}</button></td></tr>`).join('') : '<tr><td colspan="4" class="empty">Chưa có topping.</td></tr>';
+}
+function renderToppingOptions(selected = []) {
+  $('#product-topping-options').innerHTML = menu.toppings.filter(t => t.is_active).map(t => `<label class="inline-check"><input type="checkbox" name="product_topping" value="${t.id}" ${selected.includes(t.id) ? 'checked' : ''}> ${escapeHtml(t.name)} (+${money(t.price)})</label>`).join('') || '<p class="muted">Chưa có topping đang hoạt động.</p>';
 }
 function renderProducts() {
   $('#product-count').textContent = menu.products.length + ' món';
@@ -46,6 +52,7 @@ async function loadMenu() {
   try {
     menu = await api('GET', '/api/admin/menu');
     renderCategories();
+    renderToppings();
     renderProducts();
   } catch (error) {
     notify(error.message + '. Hãy đăng nhập bằng tài khoản OWNER.', true);
@@ -84,6 +91,9 @@ function openProduct(item = null) {
   form.elements.image_url.value = item?.image_url || '';
   form.elements.sort_order.value = item?.sort_order ?? 0;
   form.elements.is_available.checked = item?.is_available !== false;
+  form.elements.allow_sugar_level.checked = item?.allow_sugar_level !== false;
+  form.elements.allow_ice_level.checked = item?.allow_ice_level !== false;
+  renderToppingOptions(item?.assigned_topping_ids || []);
   $('#product-title').textContent = item ? 'Sửa món' : 'Thêm món';
   $('#variant-editor').innerHTML = '';
   (item?.product_variants || []).forEach(variant => addVariantRow(variant));
@@ -101,6 +111,7 @@ document.addEventListener('click', async event => {
   const editProduct = event.target.closest('[data-product-edit]');
   const hideProduct = event.target.closest('[data-product-hide]');
   const showProduct = event.target.closest('[data-product-toggle]');
+  const toggleTopping = event.target.closest('[data-topping-toggle]');
   const removeVariant = event.target.closest('.remove-variant');
   try {
     if (editCategory) openCategory(menu.categories.find(item => item.id === editCategory.dataset.categoryEdit));
@@ -108,9 +119,14 @@ document.addEventListener('click', async event => {
       const item = menu.categories.find(row => row.id === toggleCategory.dataset.categoryToggle);
       await api('PATCH', '/api/admin/menu/categories/' + item.id, { is_active: !item.is_active });
       notify('Đã cập nhật trạng thái danh mục.');
-      await loadMenu();
+      await $('#topping-form').addEventListener('submit', async event => {
+  event.preventDefault(); const form = event.currentTarget;
+  try { await api('POST', '/api/admin/menu/toppings', { name: form.elements.name.value.trim(), price: Number(form.elements.price.value) }); form.reset(); notify('Đã thêm topping.'); await loadMenu(); } catch (error) { notify(error.message, true); }
+});
+loadMenu();
     }
     if (editProduct) openProduct(menu.products.find(item => item.id === editProduct.dataset.productEdit));
+    if (toggleTopping) { const item = menu.toppings.find(t => t.id === toggleTopping.dataset.toppingToggle); await api('PATCH', '/api/admin/menu/toppings/' + item.id, { is_active: !item.is_active }); notify('Đã cập nhật topping.'); await loadMenu(); }
     if (showProduct) {
       await api('PATCH', '/api/admin/menu/products/' + showProduct.dataset.productToggle, { is_active: true });
       notify('Đã hiện món trong thực đơn.');
@@ -158,6 +174,8 @@ $('#product-form').addEventListener('submit', async event => {
     image_url: form.elements.image_url.value.trim() || null,
     sort_order: Number(form.elements.sort_order.value || 0),
     is_available: form.elements.is_available.checked,
+    allow_sugar_level: form.elements.allow_sugar_level.checked,
+    allow_ice_level: form.elements.allow_ice_level.checked,
   };
   const rows = [...$('#variant-editor').querySelectorAll('.variant-row')];
   const variants = rows.map(row => ({
@@ -171,10 +189,14 @@ $('#product-form').addEventListener('submit', async event => {
     return;
   }
   try {
+    const selectedToppings = [...$('#product-topping-options').querySelectorAll('input:checked')].map(input => input.value);
     if (!form.dataset.id) {
       await api('POST', '/api/admin/menu/products', { ...body, variants: variants.filter(v => v.is_active).map(({ name, price }) => ({ name, price })) });
     } else {
       await api('PATCH', '/api/admin/menu/products/' + form.dataset.id, body);
+      const existing = menu.products.find(p => p.id === form.dataset.id)?.assigned_topping_ids || [];
+      for (const toppingId of selectedToppings.filter(id => !existing.includes(id))) await api('PUT', '/api/admin/menu/products/' + form.dataset.id + '/toppings/' + toppingId);
+      for (const toppingId of existing.filter(id => !selectedToppings.includes(id))) await api('DELETE', '/api/admin/menu/products/' + form.dataset.id + '/toppings/' + toppingId);
       for (const variant of variants) {
         if (variant.id) {
           await api('PATCH', '/api/admin/menu/variants/' + variant.id, {
