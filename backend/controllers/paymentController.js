@@ -6,15 +6,7 @@ const ok = (res, data, message = 'OK', status = 200) =>
 const fail = (res, status, error, message) =>
   res.status(status).json({ success: false, error, message });
 
-const methodSchema = z.object({ method: z.enum(['cash', 'bank_transfer']) });
 const paymentIdSchema = z.string().uuid();
-
-// Kept for a later dedicated RPC: direct payment writes are not exposed as a route.
-export const setMethod = async (req, res) => {
-  const p = methodSchema.safeParse(req.body);
-  if (!p.success) return fail(res, 400, 'VALIDATION_ERROR', 'Phương thức thanh toán không hợp lệ');
-  return fail(res, 501, 'NOT_IMPLEMENTED', 'Thay đổi phương thức thanh toán chưa được mở trong API');
-};
 
 // PATCH /api/admin/payments/:id/confirm
 export const confirm = async (req, res) => {
