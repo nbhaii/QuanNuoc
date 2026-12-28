@@ -9,14 +9,14 @@ export async function categories(_req, res) {
 }
 export async function products(_req, res) {
   const { data, error } = await supabase.from('products')
-    .select('id, category_id, name, description, image_url, is_available, sort_order, product_variants(id, name, price, is_active, sort_order), categories!left(is_active)')
+    .select('id, category_id, name, description, image_url, is_available, allow_sugar_level, allow_ice_level, sort_order, product_variants(id, name, price, is_active, sort_order), categories!left(is_active), product_toppings(is_active,toppings(id,name,price,is_active,sort_order))')
     .eq('is_active', true).order('sort_order').order('name');
   if (error) return fail(res, 500, 'DB_ERROR', 'Không tải được thực đơn');
   const items = (data || []).filter((p) => p.category_id === null || p.categories?.is_active === true).map((p) => {
     const variants = (p.product_variants || []).filter((v) => v.is_active)
       .sort((a, b) => a.sort_order - b.sort_order).map(({ id, name, price }) => ({ id, name, price }));
     return { id: p.id, category_id: p.category_id, name: p.name, description: p.description, image_url: p.image_url,
-      is_available: p.is_available && variants.length > 0, variants,
+      is_available: p.is_available && variants.length > 0, allow_sugar_level: p.allow_sugar_level !== false, allow_ice_level: p.allow_ice_level !== false,\n      toppings: (p.product_toppings || []).filter((x) => x.is_active && x.toppings?.is_active).map((x) => x.toppings).sort((a,b) => a.sort_order-b.sort_order).map(({id,name,price}) => ({id,name,price})), variants,
       price_from: variants.length ? Math.min(...variants.map((v) => Number(v.price))) : null };
   }).filter((p) => p.variants.length > 0);
   // The current customer UI expects the data payload to be an array.
