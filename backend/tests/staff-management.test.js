@@ -48,3 +48,16 @@ test('staff page includes add, edit and lock controls with confirmation', async 
   const page = await readFile(new URL('../../frontend/admin/staff.html', import.meta.url), 'utf8');
   assert.match(page, /name="password" type="password"/);
 });
+
+test('password reset is owner-only, validates password and uses Auth Admin', async () => {
+  const routes = await readFile(new URL('../routes/adminStaffRoutes.js', import.meta.url), 'utf8');
+  const controller = await readFile(new URL('../controllers/adminStaffController.js', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../../frontend/admin/staff.html', import.meta.url), 'utf8');
+  const ui = await readFile(new URL('../../frontend/admin/js/staff.js', import.meta.url), 'utf8');
+  assert.match(routes, /reset-password/);
+  assert.match(controller, /auth\.admin\.updateUserById/);
+  assert.match(controller, /SELF_PASSWORD_RESET/);
+  assert.match(controller, /password: z\.string\(\)\.min\(8\)/);
+  assert.match(page, /reset-password-dialog/);
+  assert.match(ui, /data-reset-staff-password/);
+});
